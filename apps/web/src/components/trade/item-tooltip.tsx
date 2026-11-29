@@ -6,7 +6,8 @@ import type { AssetKind, TokenInfo } from "@/lib/chain/types";
 import { cx } from "@/lib/cx";
 import { useLayoutEffect, useRef } from "react";
 import { Path } from "@/components/ui/path";
-import { itemName, looksLikeGnot, type Trust } from "./items";
+import type { VerifiedList } from "@/lib/chain/verified";
+import { itemName, looksLikeVerified, type Trust } from "./items";
 
 /** What kind of item it is, with a token's own name when its symbol does not say it. */
 function kindLine(kind: AssetKind, meta: AssetMeta): string {
@@ -81,6 +82,7 @@ export function ItemTooltip({
   tokens,
   trust,
   feeBps,
+  verified,
   className,
 }: {
   id: string;
@@ -92,10 +94,12 @@ export function ItemTooltip({
   trust?: Trust | null;
   /** On the side you receive: the room's fee, to say what arrives. */
   feeBps?: number;
+  /** The realm's verified list, to name the asset an unverified look-alike imitates. */
+  verified?: VerifiedList | null;
   className?: string;
 }) {
   const meta = assetMeta(kind, denom, tokens);
-  const warn = looksLikeGnot({ kind, denom }, meta);
+  const warn = looksLikeVerified({ kind, denom }, meta, verified ?? null, tokens);
   const ref = useTopLayer();
   return (
     <div

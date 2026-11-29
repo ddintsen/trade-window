@@ -143,7 +143,7 @@ export function OfferPanel({
           <h2 className={cx("font-pixel min-w-0 text-[2.25rem] sm:text-[2.5rem]", tone)}>{title}</h2>
           <div className="flex items-center gap-4">
             <p aria-live="polite" className={cx("shrink-0 text-right text-sm font-medium", tone)}>
-              {ready ? `Ready on version ${version}` : ""}
+              {ready ? `Ready on revision ${version}` : ""}
             </p>
             {action}
           </div>
@@ -213,7 +213,7 @@ export function OfferPanel({
                 ) : null}
               </button>
               {tip === key && (
-                <ItemTooltip id={tipId} kind={a.kind} denom={a.denom} amount={BigInt(a.amount)} tokens={tokens} trust={trust} feeBps={feeBps} />
+                <ItemTooltip id={tipId} kind={a.kind} denom={a.denom} amount={BigInt(a.amount)} tokens={tokens} trust={trust} feeBps={feeBps} verified={verified} />
               )}
             </li>
           );
@@ -276,7 +276,7 @@ export function OfferPanel({
                 <Count className="text-frost">{slotCount(a, meta)}</Count>
                 <Mark className="text-frost">Wanted</Mark>
               </button>
-              {tip === key && <ItemTooltip id={tipId} kind={a.kind} denom={a.denom} amount={BigInt(a.amount)} tokens={tokens} trust={trust} />}
+              {tip === key && <ItemTooltip id={tipId} kind={a.kind} denom={a.denom} amount={BigInt(a.amount)} tokens={tokens} trust={trust} verified={verified} />}
             </li>
           );
         })}

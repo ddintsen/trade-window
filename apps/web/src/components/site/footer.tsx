@@ -9,7 +9,7 @@ export function Footer() {
         <div className="flex flex-col gap-3">
           <Mark className="h-6 w-auto self-start" />
           <p className="max-w-xs text-sm text-muted">
-            Two-party trade rooms on Gno.land. Nothing moves until both sides are ready on the same version.
+            Two-party trade rooms on Gno.land. Nothing moves until both sides are ready on the same contents.
           </p>
         </div>
         <div className="flex flex-col gap-2 text-sm">

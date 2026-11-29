@@ -10,7 +10,7 @@ import { cx } from "@/lib/cx";
 import { Button } from "@/components/ui/button";
 import { Path } from "@/components/ui/path";
 import { ItemIcon } from "./item-tile";
-import { itemLook, keyOf, looksLikeGnot, trustOf } from "./items";
+import { itemLook, keyOf, looksLikeVerified, trustOf } from "./items";
 
 type SideName = "maker" | "taker";
 
@@ -18,7 +18,7 @@ type SideName = "maker" | "taker";
 export type ConfirmMode = "ready" | "trade" | "price" | "fill";
 
 const TITLES: Record<ConfirmMode, (v: number) => string> = {
-  ready: (v) => `Get ready on version ${v}`,
+  ready: (v) => `Get ready on revision ${v}`,
   trade: () => "Complete the trade",
   price: () => "Put up your price",
   fill: () => "Accept their price",
@@ -190,7 +190,7 @@ function List({
         {assets.map((a) => {
           const { amount, meta } = formatAsset(a, tokens);
           const key = keyOf(a);
-          const warn = looksLikeGnot(a, meta);
+          const warn = looksLikeVerified(a, meta, verified, tokens);
           const trust = trustOf(a, verified);
           const { fee, net } = feeSplit(a, feeBps);
           return (
