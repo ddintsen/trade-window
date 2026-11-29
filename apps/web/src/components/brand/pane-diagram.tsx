@@ -80,7 +80,7 @@ export function PaneDiagram({ state, className }: { state: DiagramState; classNa
       {cubes(state.maker, 0, 0, "m")}
       {cubes(state.taker, tx, 0, "t")}
       <text x={cx} y={30} textAnchor="middle" fill="#9aa6a1" fontSize={15} fontFamily="var(--font-handjet), sans-serif">
-        version
+        revision
       </text>
       <text
         x={cx}

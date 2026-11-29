@@ -70,8 +70,8 @@ async function lookAtTheirs(page: Page) {
 async function getReady(page: Page) {
   await lookAtTheirs(page);
   await page.getByRole("button", { name: "I am ready" }).first().click();
-  await page.getByRole("dialog", { name: /^Get ready on version \d+$/ }).getByRole("button", { name: "I am ready" }).click();
-  await expect(page.getByText("You are ready on this version.", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("dialog", { name: /^Get ready on revision \d+$/ }).getByRole("button", { name: "I am ready" }).click();
+  await expect(page.getByText("You are ready on these contents.", { exact: true })).toBeVisible({ timeout: 30_000 });
 }
 
 test("a GNOT for wrapped GNOT trade settles in the transaction of the second lock", async ({ browser }) => {
@@ -102,10 +102,10 @@ test("a GNOT for wrapped GNOT trade settles in the transaction of the second loc
 
   await lookAtTheirs(pa);
   await pa.getByRole("button", { name: "I am ready" }).first().click();
-  const ready = pa.getByRole("dialog", { name: /^Get ready on version \d+$/ });
+  const ready = pa.getByRole("dialog", { name: /^Get ready on revision \d+$/ });
   await expect(ready.getByText("25", { exact: true })).toBeVisible();
   await ready.getByRole("button", { name: "I am ready" }).click();
-  await expect(pa.getByText("You are ready on this version.", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(pa.getByText("You are ready on these contents.", { exact: true })).toBeVisible({ timeout: 30_000 });
 
   // Bob's page polls the chain and sees the ready mark.
   await pb.reload();
@@ -149,7 +149,7 @@ test("a change after getting ready clears the mark, and the realm refuses the st
   await pa.reload();
   await connect(pa);
   await getReady(pa);
-  const readyVersion = Number(/version (\d+)/.exec((await pa.getByText(/^Ready on version \d+$/).first().textContent()) ?? "")?.[1]);
+  const readyVersion = Number(/revision (\d+)/.exec((await pa.getByText(/^Ready on revision \d+$/).first().textContent()) ?? "")?.[1]);
 
   // Bob adds more; alice's page notices the new version.
   await pb.reload();
@@ -182,7 +182,7 @@ test("getting ready while the room changes is refused, and the page says why", a
   await connect(pa);
   await lookAtTheirs(pa);
   await pa.getByRole("button", { name: "I am ready" }).first().click();
-  const ready = pa.getByRole("dialog", { name: /^Get ready on version \d+$/ });
+  const ready = pa.getByRole("dialog", { name: /^Get ready on revision \d+$/ });
   await expect(ready).toBeVisible();
 
   // Hold the page's reads so it cannot notice the change before the click.

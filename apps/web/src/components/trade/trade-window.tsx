@@ -24,6 +24,7 @@ import { AmountPicker, ANY } from "./amount-picker";
 import { ConfirmDialog, type ConfirmMode } from "./confirm-dialog";
 import { itemLook, itemName, keyOf, SLOTS, trustOf } from "./items";
 import { OfferPanel, type Marks } from "./offer-panel";
+import { SettlementReceiptPanel } from "./settlement-receipt";
 import type { StageSide, StageState } from "./stage";
 import { TradeChat } from "./trade-chat";
 import { TradeStage, type Plate } from "./trade-stage";
@@ -178,7 +179,7 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
       if (before.want.length > 0 && room.want.length === 0 && room.status === "open" && mine === "taker") toast("They took their price down");
     }
     if (room.status === "open" && !lockedNow(before[theirSide], before) && lockedNow(room[theirSide], room) && room.want.length === 0) {
-      toast(`They are ready on version ${room.version}`);
+      toast(`They are ready on revision ${room.version}`);
     }
     if (before.status === "open" && room.status === "cancelled") toast("Trade cancelled", { body: "Every item went back to its owner." });
   }, [room, me]);
@@ -368,7 +369,7 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
           : expired
             ? "expired"
             : lockedNow(room[s], room)
-              ? `ready on version ${room.version}`
+              ? `ready on revision ${room.version}`
               : "not ready";
   const stageSide = (s: SideName): StageSide => ({
     side: s,
@@ -613,7 +614,7 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
   if (live && canAct && meReady && !offerUp) {
     notes.push(
       <p key="waiting" className="text-[15px] text-frost">
-        You are ready on this version.
+        You are ready on these contents.
       </p>,
     );
     actions.push(
@@ -756,13 +757,13 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
       {notes}
       <p className="text-[13px] text-muted">
         <span className="text-ink">
-          Version{" "}
+          Revision{" "}
           <span key={room.version} className="figure-in tabular inline-block">
             {room.version}
           </span>
           .
         </span>{" "}
-        {open ? "Every change raises it and clears both ready marks." : "The room's last state."}
+        {open ? "Ready covers exactly what is in both bags now. Any change clears both ready marks." : "The room's last state."}
       </p>
     </div>
   );
@@ -798,6 +799,10 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
         {status}
         {actions.length > 0 && <div className="flex flex-wrap items-center gap-3 md:justify-end">{actions}</div>}
       </section>
+      {/* A settled room shows its proof: who received what, and the transaction. */}
+      {!practice && room.status === "settled" && (
+        <SettlementReceiptPanel room={room} tokens={tokens} nameOf={nameOf} className="order-3 notch slab bg-surface p-5 sm:px-6 md:col-span-2 lg:px-8" />
+      )}
       {/* The two traders talk terms here; only the window settles. */}
       {role && me && (
         <TradeChat
@@ -929,7 +934,7 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
               const ok = await run("Putting up your price", () => venue.offer(room.id, room.version, want), "Your price is up");
               if (ok) setPrice([]);
             } else {
-              await run(theyReady ? "The trade" : "Getting ready", () => venue.lock(room.id, room.version), theyReady ? undefined : `Ready on version ${room.version}`);
+              await run(theyReady ? "The trade" : "Getting ready", () => venue.lock(room.id, room.version), theyReady ? undefined : `Ready on revision ${room.version}`);
             }
             setConfirm(null);
           }}

@@ -28,7 +28,7 @@ const mono = JetBrains_Mono({
 });
 
 const description =
-  "Two-party trade rooms on Gno.land. Both sides put in GNOT, tokens or NFTs, get ready on the same version of the room, and the second ready mark swaps everything in one transaction.";
+  "Two-party trade rooms on Gno.land. Both sides put in GNOT, tokens or NFTs, get ready on exactly the same contents, and the second ready mark swaps everything in one transaction.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://tradewindow.xyz"),
