@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
-// The page may talk only to this site, the chain's RPC and, for private
+// The page may talk only to this site, the chain's RPC, the network's official
+// indexer (read-only: a settled room's transaction) and, for private
 // requests, the backend; scripts load only from this site. A script slipped
 // in from elsewhere (a hijacked dependency or CDN) cannot run or send data
 // out, so it cannot swap what people are asked to sign.
@@ -12,6 +13,8 @@ const origin = (url: string | undefined) => {
   }
 };
 const rpc = origin(process.env.NEXT_PUBLIC_GNO_RPC_URL || "https://rpc.onyx.testnets.gno.land:443");
+// Kept in step with INDEXERS in src/lib/chain/settlement.ts.
+const indexer = (process.env.NEXT_PUBLIC_GNO_CHAIN_ID || "onyx-1") === "onyx-1" ? "https://indexer.onyx.testnets.gno.land" : "";
 const api = origin(process.env.NEXT_PUBLIC_API_URL);
 const ws = origin(process.env.NEXT_PUBLIC_WS_URL?.replace(/^http/, "ws"));
 const dev = process.env.NODE_ENV !== "production";
@@ -22,7 +25,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self' ${[rpc, api, ws].filter(Boolean).join(" ")}${dev ? " ws:" : ""}`.trim(),
+  `connect-src 'self' ${[rpc, indexer, api, ws].filter(Boolean).join(" ")}${dev ? " ws:" : ""}`.trim(),
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",
   "object-src 'none'",

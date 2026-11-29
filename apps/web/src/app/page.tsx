@@ -8,9 +8,9 @@ import { LOCK_SOURCE } from "@/lib/snippets";
 const RULES: { term: string; text: string }[] = [
   { term: "Two seats", text: "The maker opens the room. The taker is either invited by address or takes the open seat from a shared link." },
   { term: "Deposits", text: "GNOT, GRC20 tokens and NFTs, up to eight per side. The realm holds them, not a person. Ordinary rooms take only verified assets." },
-  { term: "Version", text: "Every change to the room, a deposit, a take-back, a join or a named price, raises its version by one." },
-  { term: "Ready", text: "Getting ready names one version. When the room changes, earlier ready marks stop applying." },
-  { term: "The swap", text: "The second ready mark on the same version sends each side's deposits to the other, less a 0.5% fee on coins and tokens, in that same transaction." },
+  { term: "Ready", text: "Ready means exactly what is in both bags right now. If anything changes, both ready marks clear and you check again." },
+  { term: "Revision", text: "Every change to the room, a deposit, a take-back, a join or a named price, starts a new revision. Adena shows the number you confirm." },
+  { term: "The swap", text: "The second ready mark on the same contents sends each side's deposits to the other, less a 0.5% fee on coins and tokens, in that same transaction." },
   { term: "Walking away", text: "Before the swap either side can withdraw or cancel. After expiry anyone can cancel, and every deposit still goes home." },
 ];
 

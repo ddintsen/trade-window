@@ -64,11 +64,11 @@ test("a practice trade completes on the version both sides got ready on", async 
   await expect(page.getByRole("button", { name: "I am ready" }).first()).toBeDisabled();
   await lantern.click();
   await page.getByRole("button", { name: "I am ready" }).first().click();
-  const ready = page.getByRole("dialog", { name: /^Get ready on version \d+$/ });
+  const ready = page.getByRole("dialog", { name: /^Get ready on revision \d+$/ });
   await expect(ready.getByText("25", { exact: true })).toBeVisible();
   await expect(ready.getByText("Lanterns #7", { exact: true })).toBeVisible();
   await ready.getByRole("button", { name: "I am ready" }).click();
-  await expect(page.getByText(/^Ready on version \d+$/).first()).toBeVisible();
+  await expect(page.getByText(/^Ready on revision \d+$/).first()).toBeVisible();
 
   // The partner adds 5 more: the ready mark clears and the change is marked.
   await expect(page.getByText(/They changed their offer, so your ready mark was cleared/)).toBeVisible();

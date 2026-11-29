@@ -134,7 +134,7 @@ export default function ContractPage() {
       <Section
         id="calls"
         title="Rooms: calls"
-        intro="Every call refuses coins except DepositCoins. Version rises with every change to what a side holds or who sits in it."
+        intro="Every call refuses coins except DepositCoins. Version (on the site: revision) rises with every change to what a side holds or who sits in it."
       >
         <ul className="flex flex-col gap-0.5 overflow-hidden notch notch-lg slab">
           {CALLS.map((c) => (
