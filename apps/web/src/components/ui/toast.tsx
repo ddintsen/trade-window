@@ -19,7 +19,9 @@ const emit = () => listeners.forEach((l) => l());
 
 export function toast(title: string, opts: { tone?: ToastTone; body?: string; ms?: number } = {}) {
   const t: Toast = { id: nextId++, tone: opts.tone ?? "neutral", title, body: opts.body };
-  toasts = [...toasts.slice(-2), t];
+  // One message at a time: the newest replaces the one before it, and a
+  // repeated title replaces itself. An error stays beside it until it times out.
+  toasts = [...toasts.filter((x) => x.tone === "error" && x.title !== title).slice(-1), t];
   emit();
   const ms = opts.ms ?? (t.tone === "error" ? 9000 : 5000);
   setTimeout(() => dismiss(t.id), ms);
@@ -38,10 +40,12 @@ function subscribe(l: () => void) {
 
 const empty: Toast[] = [];
 
+// Phones show messages at the bottom, clear of the trade window at the top of
+// the page; wide screens at the top right, under the header.
 export function Toaster() {
   const list = useSyncExternalStore(subscribe, () => toasts, () => empty);
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-16 z-50 flex flex-col items-center gap-2 p-4 sm:bottom-0 sm:top-auto sm:items-end lg:bottom-auto lg:top-16">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:items-end lg:bottom-auto lg:top-24 lg:pb-4">
       {list.map((t) => (
         <div
           key={t.id}
