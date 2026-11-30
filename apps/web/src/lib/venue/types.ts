@@ -28,6 +28,8 @@ export interface Venue {
 
   room(id: number, signal?: AbortSignal): Promise<Room | null>;
   roomsOf(address: string, signal?: AbortSignal): Promise<RoomList>;
+  /** The latest rooms anyone opened, newest first: public on chain. */
+  latest(signal?: AbortSignal): Promise<RoomList>;
   tokens(signal?: AbortSignal): Promise<TokenInfo[]>;
   /** Balance of one asset in base units, plus the allowance to the rooms realm for tokens. */
   balance(address: string, kind: Asset["kind"], denom: string, signal?: AbortSignal): Promise<{ balance: bigint; allowance?: bigint }>;
