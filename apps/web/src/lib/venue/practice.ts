@@ -486,6 +486,7 @@ export const practiceVenue: Venue = {
     more: false,
     now: nowSec(),
   }),
+  latest: async () => ({ rooms: load().rooms.map(snapshot).sort((a, b) => b.id - a.id), more: false, now: nowSec() }),
   tokens: async () => PRACTICE_TOKENS,
   verified: async () => ({ entries: PRACTICE_VERIFIED, now: nowSec() }),
   feeBps: async () => PRACTICE_FEE_BPS,
