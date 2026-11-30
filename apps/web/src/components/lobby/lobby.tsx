@@ -25,7 +25,7 @@ import { Field, Input, Segmented, Select } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
 import { WalletButton } from "@/components/wallet/wallet-button";
 import { Lamp } from "@/components/room/lamp";
-import { QuietScene } from "@/components/trade/quiet-scene";
+import { SceneHero } from "@/components/trade/scene-hero";
 
 const CLOSED_SHOWN = 6;
 
@@ -36,15 +36,15 @@ export function Lobby({ kind, invite = "" }: { kind: VenueKind; invite?: string 
   if (!practice && !roomsDeployed) return <NotDeployed />;
 
   return (
-    <div className="shell py-10 lg:py-14">
-      <header className="flex max-w-2xl flex-col gap-3">
-        <h1 className="font-pixel text-[clamp(3rem,2.3rem+2.4vw,4.5rem)]">
-          {practice ? "Practice rooms" : "Rooms"}
-        </h1>
-        {practice && <p className="text-[17px] text-muted">Play balances, kept in this browser. Nothing touches a chain.</p>}
-      </header>
-
-      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start">
+    <SceneHero
+      head={
+        <header className="flex max-w-2xl flex-col gap-3">
+          <h1 className="font-pixel text-shadow-scene text-[clamp(3rem,2.3rem+2.4vw,4.5rem)]">{practice ? "Practice rooms" : "Rooms"}</h1>
+          {practice && <p className="text-shadow-scene text-[17px] text-muted">Play balances, kept in this browser. Nothing touches a chain.</p>}
+        </header>
+      }
+    >
+      <div className="shell grid gap-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start">
         <div className="order-2 lg:order-1">
           <YourRooms kind={kind} venue={venue} me={me} ready={ready} />
           {!practice && <LatestRooms venue={venue} />}
@@ -56,7 +56,7 @@ export function Lobby({ kind, invite = "" }: { kind: VenueKind; invite?: string 
           {!practice && <GoToRoom venue={venue} />}
         </aside>
       </div>
-    </div>
+    </SceneHero>
   );
 }
 
@@ -199,8 +199,7 @@ function YourRooms({ kind, venue, me, ready }: { kind: VenueKind; venue: Venue; 
         <h2 id="rooms-title" className="font-pixel text-[2.1rem]">
           Your rooms
         </h2>
-        <div className="flex flex-col items-start gap-4 overflow-hidden notch notch-lg slab bg-surface p-6">
-          <QuietScene kind="waiting" className="-mx-6 -mt-6 h-44 self-stretch bg-[#0b0e0d] sm:h-52" />
+        <div className="flex flex-col items-start gap-4 notch notch-lg slab bg-surface p-6">
           <p className="max-w-md text-[15px] text-muted">Connect Adena to see your rooms.</p>
           <WalletButton />
         </div>
@@ -236,8 +235,7 @@ function YourRooms({ kind, venue, me, ready }: { kind: VenueKind; venue: Venue; 
       {list.loading && !list.data && <p className="text-[15px] text-muted">Reading your rooms…</p>}
 
       {list.data && sorted.length === 0 && (
-        <div className="flex flex-col gap-4 overflow-hidden notch notch-lg slab bg-surface p-6">
-          <QuietScene kind="waiting" className="-mx-6 -mt-6 h-44 self-stretch bg-[#0b0e0d] sm:h-52" />
+        <div className="notch notch-lg slab bg-surface p-6">
           <p className="text-[15px] text-muted">{practice ? "No practice rooms yet." : "No rooms yet."}</p>
         </div>
       )}

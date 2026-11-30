@@ -63,8 +63,8 @@ export interface StageHandle {
 interface Options {
   reducedMotion: boolean;
   plates: { left: HTMLElement | null; right: HTMLElement | null };
-  /** Pixels at the top and bottom covered by the page; the scene frames between them. */
-  insets?: () => { top: number; bottom: number };
+  /** Pixels on each edge covered by the page; the scene frames the bridge in what is left. */
+  insets?: () => { top: number; bottom: number; left?: number; right?: number };
   onFirstFrame?: () => void;
 }
 
@@ -592,9 +592,20 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
     const cover = insets?.() ?? { top: 0, bottom: 0 };
     const inset = Math.min(height * 0.5, Math.max(0, cover.bottom));
     const topInset = Math.min(height * 0.3, Math.max(0, cover.top));
+    // Text or cards may cover a side; at least three tenths of the width stay for the bridge.
+    let leftInset = Math.max(0, cover.left ?? 0);
+    let rightInset = Math.max(0, cover.right ?? 0);
+    if (leftInset + rightInset > width * 0.7) {
+      const k = (width * 0.7) / (leftInset + rightInset);
+      leftInset *= k;
+      rightInset *= k;
+    }
     const bottom = -1 + (2 * inset) / height;
     const top = 1 - (2 * topInset) / height;
-    const pts = camera.aspect >= 1.75 ? focus.wide : focus.narrow;
+    const left = -1 + (2 * leftInset) / width;
+    const right = 1 - (2 * rightInset) / width;
+    // The shape of the part left uncovered decides the framing, not the canvas's.
+    const pts = (width - leftInset - rightInset) / Math.max(1, height - topInset - inset) >= 1.75 ? focus.wide : focus.narrow;
     const marginX = pts === focus.narrow ? 0.06 : 0.03;
     const marginY = 0.08;
     target.set(0, 0.8, 0);
@@ -625,14 +636,14 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
         maxX = Math.max(maxX, tmp.x + half);
         maxY = Math.max(maxY, tmp.y + (2 * Math.max(el.offsetHeight, 48)) / height);
       });
-      const spanX = (maxX - minX) / (2 - 2 * marginX);
+      const spanX = (maxX - minX) / (right - left - 2 * marginX);
       const spanY = (maxY - minY) / (top - bottom - 2 * marginY);
       distance *= Math.max(spanX, spanY);
       const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
-      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+      const across = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
       const worldPerNdc = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance;
       target.addScaledVector(up, ((minY + maxY) / 2 - (top + bottom) / 2) * worldPerNdc);
-      target.addScaledVector(right, ((minX + maxX) / 2) * worldPerNdc * camera.aspect);
+      target.addScaledVector(across, ((minX + maxX) / 2 - (left + right) / 2) * worldPerNdc * camera.aspect);
     }
     aim();
     fog.near = distance * 0.9;
