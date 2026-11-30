@@ -5,6 +5,7 @@ import { Footer } from "@/components/site/footer";
 import { Backdrop } from "@/components/site/backdrop";
 import { Header } from "@/components/site/header";
 import { Toaster } from "@/components/ui/toast";
+import { EntryStrip } from "@/components/site/entry-strip";
 
 const sans = Instrument_Sans({
   subsets: ["latin"],
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <Backdrop />
+        <EntryStrip />
         <Header />
         <main id="main" className="flex-1">
           {children}
