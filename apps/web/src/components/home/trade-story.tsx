@@ -149,7 +149,7 @@ export function TradeStory() {
                 steps.current[i] = el;
               }}
               data-step={i}
-              className={cx("flex flex-col justify-center", !flat && "min-h-[58vh] lg:min-h-[72vh]")}
+              className="flex flex-col"
             >
               <div className={cx("flex flex-col gap-3 notch notch-lg slab bg-surface p-6 transition-opacity duration-300 sm:p-8", !flat && i !== active && "lg:opacity-55")}>
                 <h3 className="font-pixel text-[2.3rem] leading-none">{s.title}</h3>
