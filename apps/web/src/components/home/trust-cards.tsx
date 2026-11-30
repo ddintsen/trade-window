@@ -1,7 +1,31 @@
-import { buttonClass, LinkButton } from "@/components/ui/button";
+import type { ReactNode } from "react";
+import { FakeMock, PriceMock, WalkMock } from "@/components/home/trust-mocks";
+import { LinkButton } from "@/components/ui/button";
+import { cx } from "@/lib/cx";
 
-// What makes a room safe with a stranger, each shown as the window shows it.
-// The mock-ups are the real interface's words; nothing here is live data.
+// What makes a room safe with a stranger, one check at a time. On wide
+// screens the cards stack like a deck as the page scrolls; each picture is
+// the trade window's own parts, and pointing at a card plays its moment.
+
+const CARDS: { title: string; body: string; mock: ReactNode }[] = [
+  {
+    title: "Fakes stay out",
+    body: "Anyone can register a token under any name, so a room checks the full contract path, never the name. Ordinary rooms take only verified assets, and the window flags anything that imitates one.",
+    mock: <FakeMock />,
+  },
+  {
+    title: "Name your price",
+    body: "Put your side in and say what you want for it. Anyone can accept in one signature, and the trade settles in that same transaction.",
+    mock: <PriceMock />,
+  },
+  {
+    title: "Walk away any time",
+    body: "Until the swap either side can take items back or cancel. After the room expires anyone can cancel it, and the deposits still go only to their owners.",
+    mock: <WalkMock />,
+  },
+];
+
+const STACK_TOP = ["lg:top-24", "lg:top-[7.25rem]", "lg:top-[8.5rem]"];
 
 export function TrustCards() {
   return (
@@ -15,46 +39,23 @@ export function TrustCards() {
             You never send first and hope. The contract holds both sides until both agree on the same contents.
           </p>
         </div>
-        <ul className="grid gap-4 lg:grid-cols-3">
-          <li className="flex flex-col gap-5 notch notch-lg slab bg-ground p-6 sm:p-8">
-            <div className="flex flex-col justify-center gap-1 bg-raise p-4 text-[15px] lg:min-h-[9.5rem]" aria-hidden>
-              <p className="font-semibold">GNOT</p>
-              <p className="break-all font-mono text-[13px] text-muted">gno.land/r/someone/gnot.GNOT</p>
-              <p className="text-[13px] font-medium text-alert">Calls itself GNOT, but it is a different token.</p>
-            </div>
-            <div className="flex flex-col gap-2">
-              <h3 className="font-pixel text-[2rem] leading-none">Fakes stay out</h3>
-              <p className="text-[16px] text-muted">
-                A room checks the full contract path, never the name. Ordinary rooms take only verified assets, and the window flags anything that imitates one.
-              </p>
-            </div>
-          </li>
-          <li className="flex flex-col gap-5 notch notch-lg slab bg-ground p-6 sm:p-8">
-            <div className="flex flex-col justify-center gap-3 bg-raise p-4 text-[15px] lg:min-h-[9.5rem]" aria-hidden>
-              <p className="text-muted">Their price</p>
-              <p className="font-semibold">2 wrapped GNOT for 2 GNOT</p>
-              <span className={buttonClass("primary", "sm", "pointer-events-none w-fit")}>Accept their price</span>
-            </div>
-            <div className="flex flex-col gap-2">
-              <h3 className="font-pixel text-[2rem] leading-none">Name your price</h3>
-              <p className="text-[16px] text-muted">
-                Put your side in and say what you want for it. Anyone can accept in one signature, and the trade settles in that same transaction.
-              </p>
-            </div>
-          </li>
-          <li className="flex flex-col gap-5 notch notch-lg slab bg-ground p-6 sm:p-8">
-            <div className="flex flex-col justify-center gap-3 bg-raise p-4 text-[15px] lg:min-h-[9.5rem]" aria-hidden>
-              <p className="text-muted">Before the swap</p>
-              <p className="font-semibold">Take back · Cancel trade</p>
-              <p className="text-[13px] text-muted">Every deposit goes home to its owner.</p>
-            </div>
-            <div className="flex flex-col gap-2">
-              <h3 className="font-pixel text-[2rem] leading-none">Walk away any time</h3>
-              <p className="text-[16px] text-muted">
-                Until the swap either side can take items back or cancel. After the room expires anyone can cancel it, and the deposits still go only to their owners.
-              </p>
-            </div>
-          </li>
+        <ul className="flex flex-col gap-4 lg:gap-0">
+          {CARDS.map((c, i) => (
+            <li
+              key={c.title}
+              className={cx(
+                "group grid gap-6 notch notch-lg slab bg-ground p-6 sm:p-8 lg:sticky lg:mb-[28vh] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14 lg:p-12 lg:last:mb-0",
+                STACK_TOP[i],
+              )}
+              style={{ zIndex: i + 1 }}
+            >
+              {c.mock}
+              <div className="flex flex-col gap-3">
+                <h3 className="font-pixel text-[clamp(2rem,1.6rem+1.4vw,3.2rem)] leading-none">{c.title}</h3>
+                <p className="max-w-xl text-[17px] text-muted">{c.body}</p>
+              </div>
+            </li>
+          ))}
         </ul>
       </div>
     </section>
