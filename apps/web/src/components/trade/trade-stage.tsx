@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import type { StageHandle, StageState } from "./stage";
 
@@ -54,6 +54,8 @@ export function TradeStage({
   overlap,
   className,
   style,
+  overlay,
+  onDrawn,
   onUnavailable,
 }: {
   state: StageState;
@@ -64,6 +66,9 @@ export function TradeStage({
   overlap: { top: number; bottom: number };
   className?: string;
   style?: CSSProperties;
+  /** Controls on the scene, shown once it has drawn. */
+  overlay?: ReactNode;
+  onDrawn?: () => void;
   onUnavailable?: () => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -77,9 +82,11 @@ export function TradeStage({
   const [failed, setFailed] = useState(false);
   const key = JSON.stringify(state);
   const unavailable = useRef(onUnavailable);
+  const drawnNote = useRef(onDrawn);
   useEffect(() => {
     unavailable.current = onUnavailable;
-  }, [onUnavailable]);
+    drawnNote.current = onDrawn;
+  }, [onUnavailable, onDrawn]);
 
   useEffect(() => {
     const [top, bottom] = overlapKey.split(":").map(Number);
@@ -109,7 +116,10 @@ export function TradeStage({
           reducedMotion,
           plates: { left: leftPlate.current, right: rightPlate.current },
           insets: () => (wide.matches ? overlapRef.current : { top: 0, bottom: 0 }),
-          onFirstFrame: () => setDrawn(true),
+          onFirstFrame: () => {
+            setDrawn(true);
+            drawnNote.current?.();
+          },
         });
         handle.current.update(latest.current);
       })
@@ -149,6 +159,7 @@ export function TradeStage({
           </div>
         );
       })}
+      {drawn && overlay}
     </div>
   );
 }

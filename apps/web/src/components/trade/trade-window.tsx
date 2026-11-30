@@ -25,17 +25,14 @@ import { ConfirmDialog, type ConfirmMode } from "./confirm-dialog";
 import { itemLook, itemName, keyOf, SLOTS, trustOf } from "./items";
 import { OfferPanel, type Marks } from "./offer-panel";
 import { SettlementReceiptPanel } from "./settlement-receipt";
+import { RoomScene, sceneControl } from "./room-scene";
 import type { StageSide, StageState } from "./stage";
 import { TradeChat } from "./trade-chat";
-import { TradeStage, type Plate } from "./trade-stage";
+import type { Plate } from "./trade-stage";
 import { WalletDialog } from "./wallet-dialog";
 
 type SideName = "maker" | "taker";
 type TakeBack = { kind: Asset["kind"]; denom: string };
-
-/** A control that sits on the scene: a solid dark tile, never a bare link. */
-const sceneControl =
-  "inline-flex h-10 w-fit items-center gap-2 notch bg-ground/75 px-3.5 text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-ground";
 
 /** Fees on chain need a little GNOT; Max keeps this much back. */
 const FEE_RESERVE = 2_000_000n;
@@ -852,7 +849,7 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
           </div>
         </div>
 
-        <TradeStage
+        <RoomScene
           state={stageState}
           plates={plates}
           label={stageLabel}
