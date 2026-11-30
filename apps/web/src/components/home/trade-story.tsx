@@ -73,9 +73,9 @@ const STEPS: SceneStep[] = [
 
 export function TradeStory() {
   return (
-    <section aria-labelledby="story" className="shell py-16 lg:py-24">
-      <div className="flex max-w-3xl flex-col gap-4">
-        <h2 id="story" className="font-pixel text-[clamp(3rem,2.2rem+2.8vw,4.8rem)]">
+    <section aria-labelledby="story" className="py-16 lg:py-24">
+      <div className="shell flex flex-col gap-4">
+        <h2 id="story" className="font-pixel max-w-3xl text-[clamp(3rem,2.2rem+2.8vw,4.8rem)]">
           Watch a trade cross
         </h2>
         <p className="max-w-2xl text-[17px] text-muted">

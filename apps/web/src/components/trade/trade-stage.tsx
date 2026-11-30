@@ -62,8 +62,8 @@ export function TradeStage({
   plates: { left: Plate; right: Plate };
   /** The scene in words, for screen readers. */
   label: string;
-  /** Pixels at the top and the bottom that the page's title and panels cover on wide screens. */
-  overlap: { top: number; bottom: number };
+  /** Pixels on each edge that the page's title, text or panels cover on wide screens. */
+  overlap: { top: number; bottom: number; left?: number; right?: number };
   className?: string;
   style?: CSSProperties;
   /** Controls on the scene, shown once it has drawn. */
@@ -77,7 +77,7 @@ export function TradeStage({
   const handle = useRef<StageHandle | null>(null);
   const latest = useRef<StageState>(state);
   const overlapRef = useRef(overlap);
-  const overlapKey = `${overlap.top}:${overlap.bottom}`;
+  const overlapKey = `${overlap.top}:${overlap.bottom}:${overlap.left ?? 0}:${overlap.right ?? 0}`;
   const [drawn, setDrawn] = useState(false);
   const [failed, setFailed] = useState(false);
   const key = JSON.stringify(state);
@@ -89,8 +89,8 @@ export function TradeStage({
   }, [onUnavailable, onDrawn]);
 
   useEffect(() => {
-    const [top, bottom] = overlapKey.split(":").map(Number);
-    overlapRef.current = { top, bottom };
+    const [top, bottom, left, right] = overlapKey.split(":").map(Number);
+    overlapRef.current = { top, bottom, left, right };
     handle.current?.reframe();
   }, [overlapKey]);
 
@@ -115,7 +115,7 @@ export function TradeStage({
         handle.current = mountStage(el, {
           reducedMotion,
           plates: { left: leftPlate.current, right: rightPlate.current },
-          insets: () => (wide.matches ? overlapRef.current : { top: 0, bottom: 0 }),
+          insets: () => (wide.matches ? overlapRef.current : { top: 0, bottom: 0, left: 0, right: 0 }),
           onFirstFrame: () => {
             setDrawn(true);
             drawnNote.current?.();

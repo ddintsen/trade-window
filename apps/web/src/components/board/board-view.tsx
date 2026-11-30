@@ -12,7 +12,7 @@ import { useWallet } from "@/lib/wallet/store";
 import { Address } from "@/components/ui/address";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/field";
-import { QuietScene } from "@/components/trade/quiet-scene";
+import { SceneHero } from "@/components/trade/scene-hero";
 import { toast } from "@/components/ui/toast";
 
 const SIDE_LABEL: Record<ListingSide, string> = { buy: "Buying", sell: "Selling", swap: "Swapping" };
@@ -56,89 +56,92 @@ function Board() {
   const myOpen = (mine.data?.listings ?? []).filter((l) => l.open && now < l.expiresAt);
 
   return (
-    <div className="shell py-10 lg:py-14">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <header className="flex max-w-2xl flex-col gap-3">
-          <h1 className="font-pixel text-[clamp(3rem,2.3rem+2.4vw,4.5rem)]">Board</h1>
-          <p className="text-[17px] text-muted">
-            Public offers, stored in the board realm on {network.name}. A listing holds no assets; a deal happens when you open a
-            room with its owner and you are both ready.
-          </p>
-        </header>
-        <LinkButton href="/board/new" variant="primary">
-          Post a listing
-        </LinkButton>
-      </div>
-
-      {myOpen.length > 0 && (
-        <section aria-labelledby="mine-title" className="mt-10 flex flex-col gap-4">
-          <h2 id="mine-title" className="font-pixel text-[2.1rem]">
-            Your open listings ({myOpen.length} of 10)
-          </h2>
-          <ul className="flex flex-col gap-0.5 overflow-hidden notch notch-lg slab">
-            {myOpen.map((l) => (
-              <ListingRow key={l.id} listing={l} now={now} me={me} onClosed={() => void Promise.all([mine.refresh(), list.refresh()])} />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="open-title" className="mt-10 flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="open-title" className="font-pixel text-[2.1rem]">
-            Open listings
-          </h2>
-          <Segmented
-            label="Show listings"
-            value={side}
-            onChange={(v) => {
-              setSide(v);
-              setLimit(PAGE);
-            }}
-            options={[
-              { value: "", label: "All" },
-              { value: "buy", label: "Buying" },
-              { value: "sell", label: "Selling" },
-              { value: "swap", label: "Swapping" },
-            ]}
-          />
-        </div>
-
-        {list.error && (
-          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 notch bg-alert-bg px-4 py-3 text-[15px] text-alert">
-            <span>The board could not be read. {list.error.message}</span>
-            <Button size="sm" variant="quiet" className="text-alert" onClick={() => void list.refresh()}>
-              Try again
-            </Button>
-          </div>
-        )}
-
-        {list.loading && !list.data && <p className="text-[15px] text-muted">Reading the board…</p>}
-
-        {list.data && list.data.listings.length === 0 && (
-          <div className="flex flex-col gap-4 overflow-hidden notch notch-lg slab bg-surface p-6">
-            {side === "" && <QuietScene kind="waiting" className="-mx-6 -mt-6 h-44 self-stretch bg-[#0b0e0d] sm:h-52" />}
-            <p className="text-[15px] text-muted">
-              {side === "" ? "Nobody has posted yet. The first listing could be yours." : `No open ${SIDE_LABEL[side].toLowerCase()} listings right now.`}
+    <SceneHero
+      head={
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <header className="flex max-w-2xl flex-col gap-3">
+            <h1 className="font-pixel text-shadow-scene text-[clamp(3rem,2.3rem+2.4vw,4.5rem)]">Board</h1>
+            <p className="text-shadow-scene text-[17px] text-muted">
+              Public offers, stored in the board realm on {network.name}. A listing holds no assets; a deal happens when you open a
+              room with its owner and you are both ready.
             </p>
+          </header>
+          <LinkButton href="/board/new" variant="primary">
+            Post a listing
+          </LinkButton>
+        </div>
+      }
+    >
+      <div className="shell">
+        {myOpen.length > 0 && (
+          <section aria-labelledby="mine-title" className="mb-10 flex flex-col gap-4">
+            <h2 id="mine-title" className="font-pixel text-[2.1rem]">
+              Your open listings ({myOpen.length} of 10)
+            </h2>
+            <ul className="flex flex-col gap-0.5 overflow-hidden notch notch-lg slab">
+              {myOpen.map((l) => (
+                <ListingRow key={l.id} listing={l} now={now} me={me} onClosed={() => void Promise.all([mine.refresh(), list.refresh()])} />
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section aria-labelledby="open-title" className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 id="open-title" className="font-pixel text-[2.1rem]">
+              Open listings
+            </h2>
+            <Segmented
+              label="Show listings"
+              value={side}
+              onChange={(v) => {
+                setSide(v);
+                setLimit(PAGE);
+              }}
+              options={[
+                { value: "", label: "All" },
+                { value: "buy", label: "Buying" },
+                { value: "sell", label: "Selling" },
+                { value: "swap", label: "Swapping" },
+              ]}
+            />
           </div>
-        )}
 
-        {list.data && list.data.listings.length > 0 && (
-          <ul className="flex flex-col gap-0.5 overflow-hidden notch notch-lg slab">
-            {list.data.listings.map((l) => (
-              <ListingRow key={l.id} listing={l} now={now} me={me} onClosed={() => void Promise.all([mine.refresh(), list.refresh()])} />
-            ))}
-          </ul>
-        )}
+          {list.error && (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 notch bg-alert-bg px-4 py-3 text-[15px] text-alert">
+              <span>The board could not be read. {list.error.message}</span>
+              <Button size="sm" variant="quiet" className="text-alert" onClick={() => void list.refresh()}>
+                Try again
+              </Button>
+            </div>
+          )}
 
-        {list.data?.more && (
-          <Button variant="secondary" className="w-fit" onClick={() => setLimit((n) => Math.min(n + PAGE, 50))} disabled={limit >= 50}>
-            {limit >= 50 ? "Showing the newest 50" : "Show more"}
-          </Button>
-        )}
-      </section>
-    </div>
+          {list.loading && !list.data && <p className="text-[15px] text-muted">Reading the board…</p>}
+
+          {list.data && list.data.listings.length === 0 && (
+            <div className="notch notch-lg slab bg-surface p-6">
+              <p className="text-[15px] text-muted">
+                {side === "" ? "Nobody has posted yet. The first listing could be yours." : `No open ${SIDE_LABEL[side].toLowerCase()} listings right now.`}
+              </p>
+            </div>
+          )}
+
+          {list.data && list.data.listings.length > 0 && (
+            <ul className="flex flex-col gap-0.5 overflow-hidden notch notch-lg slab">
+              {list.data.listings.map((l) => (
+                <ListingRow key={l.id} listing={l} now={now} me={me} onClosed={() => void Promise.all([mine.refresh(), list.refresh()])} />
+              ))}
+            </ul>
+          )}
+
+          {list.data?.more && (
+            <Button variant="secondary" className="w-fit" onClick={() => setLimit((n) => Math.min(n + PAGE, 50))} disabled={limit >= 50}>
+              {limit >= 50 ? "Showing the newest 50" : "Show more"}
+            </Button>
+          )}
+        </section>
+      </div>
+    </SceneHero>
   );
 }
 

@@ -13,7 +13,7 @@ const SCENES = {
     ready: true,
     sign: "404",
   },
-  // Nothing here yet: a gnome waits on its shore, and the other side of the
+  // Nothing traded yet: a gnome waits on its shore, and the other side of the
   // bridge is empty.
   waiting: {
     label: "A gnome waits at one end of an empty bridge; nobody is on the other side yet.",
@@ -22,8 +22,19 @@ const SCENES = {
   },
 } as const;
 
-/** The trade's scene with nobody trading, for pages with nothing to show yet. */
-export function QuietScene({ kind, className }: { kind: keyof typeof SCENES; className?: string }) {
+/** The trade's scene with nobody trading, behind a page's own opening. */
+export function QuietScene({
+  kind,
+  className,
+  overlap = { top: 0, bottom: 0 },
+  onUnavailable,
+}: {
+  kind: keyof typeof SCENES;
+  className?: string;
+  /** Pixels on each edge that the page covers on wide screens. */
+  overlap?: { top: number; bottom: number; left?: number; right?: number };
+  onUnavailable?: () => void;
+}) {
   const s = SCENES[kind];
   const state: StageState = {
     left: { side: "maker", present: true, ready: s.ready, watched: false, items: [] },
@@ -34,5 +45,7 @@ export function QuietScene({ kind, className }: { kind: keyof typeof SCENES; cla
     sign: s.sign,
     searching: kind === "lost",
   };
-  return <TradeStage state={state} plates={{ left: NONE, right: NONE }} label={s.label} overlap={{ top: 0, bottom: 0 }} className={className} />;
+  return (
+    <TradeStage state={state} plates={{ left: NONE, right: NONE }} label={s.label} overlap={overlap} className={className} onUnavailable={onUnavailable} />
+  );
 }
