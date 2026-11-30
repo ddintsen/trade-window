@@ -381,8 +381,10 @@ export function mountScene(container: HTMLElement, { reducedMotion, onFirstFrame
 
   function frame(now: number) {
     raf = 0;
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
+    // A frame can carry a timestamp from before the scene last woke: the
+    // browser began it while the page was busy. Time never runs backwards.
+    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = Math.max(last, now);
     let moving = false;
 
     if (!reducedMotion && !paused) {

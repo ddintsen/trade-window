@@ -153,7 +153,9 @@ export function createBridge(groundAt: (x: number, z: number) => number, font: s
   text.position.set(0, -0.13, 0.027);
   sign.add(text);
   group.add(sign);
-  let shown = "";
+  // Nothing is drawn until the first word, even an empty one: a sign with no
+  // texture would show as a white plate.
+  let shown: string | null = null;
 
   return {
     group,
