@@ -47,6 +47,10 @@ export interface StageState {
   version: number;
   status: "open" | "settled" | "cancelled";
   expired: boolean;
+  /** What the booth's sign says, when the page has its own word for it. */
+  sign?: string;
+  /** The left gnome looks around, as if for the way. */
+  searching?: boolean;
 }
 
 export interface StageHandle {
@@ -68,6 +72,7 @@ type Half = "left" | "right";
 const HALVES: Half[] = ["left", "right"];
 
 const GNOME_X = 4.45;
+const FACING = Math.PI / 2 - 0.42; // each gnome turns this far towards the bridge
 const SLOTS = 8;
 const RUG = 0.026; // a blanket's thickness on the deck
 const ITEM = 1.3; // items sit a little larger than life, so they read in a band
@@ -239,7 +244,7 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
     const g = createGnome(side, gnomeMat, half === "left" ? 1 : 2);
     const x = half === "left" ? -GNOME_X : GNOME_X;
     g.root.position.set(x, forest.heightAt(x, 0.15), 0.15);
-    g.root.rotation.y = half === "left" ? Math.PI / 2 - 0.42 : -(Math.PI / 2 - 0.42);
+    g.root.rotation.y = half === "left" ? FACING : -FACING;
     scene.add(g.root);
     gnomes[half] = g;
     gnomeSide[half] = side;
@@ -326,13 +331,17 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
   const lampTarget = { left: 0, right: 0 };
   const pending: { at: number; run: () => void }[] = [];
 
-  function arrange(state: StageState) {
+  /** Lay the items out as the state says; `drop` sets each one down into its slot. */
+  function arrange(state: StageState, drop = false) {
     clearItems();
     if (state.status === "cancelled") return;
     const swap = state.status === "settled";
     HALVES.forEach((owner) => {
       const half: Half = swap ? (owner === "left" ? "right" : "left") : owner;
-      state[owner].items.slice(0, SLOTS).forEach((it, i) => makeItem(owner, half, it, i));
+      state[owner].items.slice(0, SLOTS).forEach((it, i) => {
+        const obj = makeItem(owner, half, it, i);
+        if (drop) obj.anim = { kind: "enter", t0: clock + i * 0.07 + (owner === "right" ? 0.035 : 0), dur: 0.65, from: obj.pos.clone().add(new THREE.Vector3(0, 1.0, 0)), to: obj.pos.clone(), hop: 0 };
+      });
     });
   }
 
@@ -413,6 +422,8 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
       diffSide("right", next.right, false);
       crossOver();
     } else if (prev.status === "open" && next.status === "cancelled") sendHome();
+    // Any other change of status is a jump, not a move: set the bridge out again.
+    else if (prev.status !== next.status) arrange(next, true);
     else if (next.status === "open") {
       diffSide("left", next.left, true);
       diffSide("right", next.right, true);
@@ -420,9 +431,9 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
         pulseAt = clock;
         swingAt = clock;
       }
-    } else if (prev.status !== next.status) arrange(next);
+    }
 
-    bridge.setSign(next.status === "settled" ? "traded" : next.status === "cancelled" || next.expired ? "closed" : `v${next.version}`);
+    bridge.setSign(next.sign ?? (next.status === "settled" ? "traded" : next.status === "cancelled" || next.expired ? "closed" : `v${next.version}`));
     const open = next.status === "open";
     const settled = next.status === "settled";
     HALVES.forEach((h) => {
@@ -453,6 +464,9 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
     }
 
     forest.update(time, dt * life, life > 0);
+    // A lost gnome turns slowly one way and the other, with the forest's life.
+    const lost = gnomes.left;
+    if (lost) lost.root.rotation.y = FACING + (shown?.searching ? Math.sin(time * 0.75) * 0.75 + Math.sin(time * 1.9) * 0.12 : 0);
     HALVES.forEach((h) => {
       gnomes[h]?.update(dt, time, m, life > 0);
       lampLevel[h] = m ? damp(lampLevel[h], lampTarget[h], 6, dt) : lampTarget[h];
@@ -712,8 +726,10 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
       }
     }
     lastRender = now;
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
+    // A frame can carry a timestamp from before the scene last woke: the
+    // browser began it while the page was busy. Time never runs backwards.
+    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = Math.max(last, now);
     if (motion()) {
       pointer.x = damp(pointer.x, pointer.tx, 3, dt);
       pointer.y = damp(pointer.y, pointer.ty, 3, dt);
