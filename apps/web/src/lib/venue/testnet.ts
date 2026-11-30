@@ -30,6 +30,7 @@ export const testnetVenue: Venue = {
 
   room: (id, signal) => roomsApi.room(id, signal),
   roomsOf: (address, signal) => roomsApi.roomsOf(address, 0, 50, signal),
+  latest: (signal) => roomsApi.latest(0, 12, signal),
   async tokens(signal) {
     const [tokens, collections] = await Promise.all([roomsApi.tokens(signal), roomsApi.collections(signal).catch(() => [])]);
     return [...tokens, ...collections.map((c) => ({ key: c.key, name: c.name, symbol: c.symbol, decimals: 0, nft: true, verified: c.verified }))];

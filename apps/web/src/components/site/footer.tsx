@@ -12,32 +12,32 @@ export function Footer() {
             Two-party trade rooms on Gno.land. Nothing moves until both sides are ready on the same contents.
           </p>
         </div>
-        <div className="flex flex-col gap-2 text-sm">
-          <p className="font-pixel text-[22px] text-frost">Product</p>
-          <Link className="hover:text-ink" href="/trade">Rooms</Link>
-          <Link className="hover:text-ink" href="/practice">Practice room</Link>
-          <Link className="hover:text-ink" href="/board">Board</Link>
-          <Link className="hover:text-ink" href="/request">Private request</Link>
+        <div className="flex flex-col gap-1 text-sm">
+          <p className="mb-1 font-pixel text-[22px] text-frost">Product</p>
+          <Link className="py-0.5 hover:text-ink" href="/trade">Rooms</Link>
+          <Link className="py-0.5 hover:text-ink" href="/practice">Practice room</Link>
+          <Link className="py-0.5 hover:text-ink" href="/board">Board</Link>
+          <Link className="py-0.5 hover:text-ink" href="/request">Private request</Link>
         </div>
-        <div className="flex flex-col gap-2 text-sm">
-          <p className="font-pixel text-[22px] text-frost">On chain</p>
-          <Link className="hover:text-ink" href="/how">How it works</Link>
-          <Link className="hover:text-ink" href="/contract">Contract reference</Link>
+        <div className="flex flex-col gap-1 text-sm">
+          <p className="mb-1 font-pixel text-[22px] text-frost">On chain</p>
+          <Link className="py-0.5 hover:text-ink" href="/how">How it works</Link>
+          <Link className="py-0.5 hover:text-ink" href="/contract">Contract reference</Link>
           {realms.rooms && (
-            <a className="hover:text-ink" href={gnowebUrl(realms.rooms)} target="_blank" rel="noreferrer">
+            <a className="py-0.5 hover:text-ink" href={gnowebUrl(realms.rooms)} target="_blank" rel="noreferrer">
               Rooms realm on gno.land
             </a>
           )}
           {realms.board && (
-            <a className="hover:text-ink" href={gnowebUrl(realms.board)} target="_blank" rel="noreferrer">
+            <a className="py-0.5 hover:text-ink" href={gnowebUrl(realms.board)} target="_blank" rel="noreferrer">
               Board realm on gno.land
             </a>
           )}
         </div>
-        <div className="flex flex-col gap-2 text-sm">
-          <p className="font-pixel text-[22px] text-frost">Source</p>
-          <a className="hover:text-ink" href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a>
-          <a className="hover:text-ink" href="https://gno.land" target="_blank" rel="noreferrer">Built on Gno.land</a>
+        <div className="flex flex-col gap-1 text-sm">
+          <p className="mb-1 font-pixel text-[22px] text-frost">Source</p>
+          <a className="py-0.5 hover:text-ink" href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a>
+          <a className="py-0.5 hover:text-ink" href="https://gno.land" target="_blank" rel="noreferrer">Built on Gno.land</a>
           <p className="text-muted">{network.name}, chain id {network.chainId}</p>
         </div>
       </div>

@@ -10,7 +10,7 @@ import { roomsApi } from "@/lib/chain/rooms";
 import type { Room, TokenInfo } from "@/lib/chain/types";
 import { lockedNow, roleOf, standingOffer } from "@/lib/chain/types";
 import { cx } from "@/lib/cx";
-import { LIFETIMES } from "@/lib/format";
+import { LIFETIMES, when } from "@/lib/format";
 import { useNow, usePolled } from "@/lib/hooks";
 import { expiresText, roomState, sortRooms } from "@/lib/room-state";
 import { feePercent } from "@/lib/chain/fee";
@@ -46,6 +46,7 @@ export function Lobby({ kind, invite = "" }: { kind: VenueKind; invite?: string 
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start">
         <div className="order-2 lg:order-1">
           <YourRooms kind={kind} venue={venue} me={me} ready={ready} />
+          {!practice && <LatestRooms venue={venue} />}
         </div>
         <aside className="order-1 flex flex-col gap-4 lg:sticky lg:top-24 lg:order-2">
           <OpenRoomForm kind={kind} venue={venue} me={me} ready={ready} invite={practice ? "" : invite} />
@@ -76,6 +77,71 @@ function NotDeployed() {
         </div>
       </div>
     </div>
+  );
+}
+
+/* On the network now: every room is public, so a visitor without a wallet
+   still sees offers anyone can accept, trades under way, and settled ones
+   with their receipts. */
+
+function LatestRooms({ venue }: { venue: Venue }) {
+  const now = useNow();
+  const [tokens, setTokens] = useState<Map<string, TokenInfo>>(new Map());
+  const list = usePolled(`${venue.kind}:latest`, (signal) => venue.latest(signal), 15000);
+  useEffect(() => {
+    let alive = true;
+    venue
+      .tokens()
+      .then((t) => alive && setTokens(new Map(t.map((x) => [x.key, x]))))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [venue]);
+  // Offers anyone can accept first, then rooms under way, then the most recent closed ones.
+  const rank = (r: Room) => (standingOffer(r) && r.taker.address === "" && now < r.expiresAt ? 0 : r.status === "open" && now < r.expiresAt ? 1 : 2);
+  const rooms = (list.data?.rooms ?? [])
+    .slice()
+    .sort((a, b) => rank(a) - rank(b) || b.id - a.id)
+    .slice(0, 6);
+  const line = (r: Room) => {
+    if (rank(r) === 0) return `Their price: ${assetsSummary(r.maker.assets, tokens)} for ${assetsSummary(r.want, tokens)}. Anyone can accept it, ${expiresText(r, now)}.`;
+    if (r.status === "settled") return `Traded ${when(r.closedAt)}: ${assetsSummary(r.maker.assets, tokens)} for ${assetsSummary(r.taker.assets, tokens)}.`;
+    if (r.status === "cancelled") return `Cancelled ${when(r.closedAt)}. Every deposit went back to its owner.`;
+    if (now >= r.expiresAt) return "Expired. Either side can still take their items back.";
+    return `Under way, ${expiresText(r, now)}.`;
+  };
+  return (
+    <section aria-labelledby="latest-title" className="mt-12 flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 id="latest-title" className="font-pixel text-[2.1rem]">
+          On {network.name} now
+        </h2>
+        <p className="max-w-xl text-[15px] text-muted">Every room is public. Open one to see what is in it and, once it settles, its receipt.</p>
+      </div>
+      {list.loading && !list.data && <p className="text-[15px] text-muted">Reading rooms from the chain…</p>}
+      {list.error && !list.data && <p className="text-[15px] text-muted">Rooms could not be read just now.</p>}
+      {list.data && rooms.length === 0 && <p className="text-[15px] text-muted">No rooms yet.</p>}
+      {rooms.length > 0 && (
+        <ul className="flex flex-col gap-0.5 overflow-hidden notch notch-lg slab">
+          {rooms.map((r) => (
+            <li key={r.id}>
+              <Link
+                href={`${venue.base}/${r.id}`}
+                className={cx(
+                  "flex flex-col gap-1 px-5 py-4 transition-colors duration-150",
+                  rank(r) === 0 ? "bg-raise hover:bg-[#2b3430]" : "bg-surface hover:bg-control",
+                  rank(r) === 2 && "text-muted",
+                )}
+              >
+                <span className="font-medium text-ink">Room {r.id}</span>
+                <span className="text-[15px]">{line(r)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
