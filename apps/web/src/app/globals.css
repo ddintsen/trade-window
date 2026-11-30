@@ -142,6 +142,23 @@
     }
   }
 
+  /* A scene that runs the full height behind steps or text, never a picture
+     in a box: only its ends soften, where it scrolls in and out. */
+  .scene-fade {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 90%, transparent 100%);
+  }
+
+  /* The same on wide screens only: on narrow ones the walkthrough's scene is a
+     band the steps pass under, so it stays solid and its foot darkens into
+     the page instead. */
+  @media (min-width: 1024px) {
+    .scene-fade-wide {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 90%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 90%, transparent 100%);
+    }
+  }
+
   .text-shadow-scene {
     text-shadow: 0 1px 2px rgb(0 0 0 / 0.9), 0 0 18px rgb(0 0 0 / 0.6);
   }
