@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 import { FakeMock, PriceMock, WalkMock } from "@/components/home/trust-mocks";
 import { LinkButton } from "@/components/ui/button";
-import { cx } from "@/lib/cx";
 
-// What makes a room safe with a stranger, one check at a time. On wide
-// screens the cards stack like a deck as the page scrolls; each picture is
-// the trade window's own parts, and pointing at a card plays its moment.
+// What makes a room safe with a stranger, one check at a time. Each picture
+// is the trade window's own parts, and pointing at a card plays its moment.
 
 const CARDS: { title: string; body: string; mock: ReactNode }[] = [
   {
@@ -25,8 +23,6 @@ const CARDS: { title: string; body: string; mock: ReactNode }[] = [
   },
 ];
 
-const STACK_TOP = ["lg:top-24", "lg:top-[7.25rem]", "lg:top-[8.5rem]"];
-
 export function TrustCards() {
   return (
     <section aria-labelledby="strangers" className="bg-surface">
@@ -39,15 +35,11 @@ export function TrustCards() {
             You never send first and hope. The contract holds both sides until both agree on the same contents.
           </p>
         </div>
-        <ul className="flex flex-col gap-4 lg:gap-0">
-          {CARDS.map((c, i) => (
+        <ul className="flex flex-col gap-4">
+          {CARDS.map((c) => (
             <li
               key={c.title}
-              className={cx(
-                "group grid gap-6 notch notch-lg slab bg-ground p-6 sm:p-8 lg:sticky lg:mb-[28vh] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14 lg:p-12 lg:last:mb-0",
-                STACK_TOP[i],
-              )}
-              style={{ zIndex: i + 1 }}
+              className="group grid gap-6 notch notch-lg slab bg-ground p-6 sm:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14 lg:p-12"
             >
               {c.mock}
               <div className="flex flex-col gap-3">
