@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
 async function openTrade(page: Page) {
   await page.getByRole("button", { name: "Open practice room" }).click();
   await expect(page).toHaveURL(/\/practice\/\d+$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Trade");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Room");
 }
 
 /** Picks an item in the wallet and stages an amount of it. */

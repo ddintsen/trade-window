@@ -5,7 +5,7 @@ import { parseRoomId } from "@/lib/route";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  return { title: `Practice trade ${id}`, robots: { index: false } };
+  return { title: `Practice room ${id}`, robots: { index: false } };
 }
 
 export default async function PracticeRoomPage({ params }: { params: Promise<{ id: string }> }) {

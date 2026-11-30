@@ -220,7 +220,7 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
   if (loading && !room) {
     return (
       <div className="shell flex flex-col gap-4 py-10 lg:py-14" aria-busy>
-        <p className="font-pixel text-[clamp(3.25rem,2.2rem+3.4vw,6rem)] text-muted">Trade {id}</p>
+        <p className="font-pixel text-[clamp(3.25rem,2.2rem+3.4vw,6rem)] text-muted">Room {id}</p>
         <p className="text-muted">Opening the trade…</p>
       </div>
     );
@@ -230,7 +230,7 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
     const notDeployed = error instanceof ChainError && error.kind === "not-deployed";
     return (
       <div className="shell flex flex-col items-start gap-4 py-10 lg:py-14">
-        <h1 className="font-pixel text-[clamp(3.25rem,2.2rem+3.4vw,6rem)]">Trade {id}</h1>
+        <h1 className="font-pixel text-[clamp(3.25rem,2.2rem+3.4vw,6rem)]">Room {id}</h1>
         <p className="max-w-xl text-muted">
           {error
             ? notDeployed
@@ -832,7 +832,7 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
                 {practice ? "Practice rooms" : "Your rooms"}
               </Link>
               <div className="flex flex-col gap-1">
-                <h1 className="font-pixel text-shadow-scene text-[clamp(3.25rem,2.2rem+3.4vw,6rem)] leading-[0.9]">Trade {room.id}</h1>
+                <h1 className="font-pixel text-shadow-scene text-[clamp(3.25rem,2.2rem+3.4vw,6rem)] leading-[0.9]">Room {room.id}</h1>
                 <StatusLine room={room} now={now} expired={expired} />
               </div>
               {room.openMarket && (
