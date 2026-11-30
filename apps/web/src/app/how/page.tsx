@@ -93,7 +93,7 @@ export default function HowPage() {
         </ul>
       </section>
 
-      <section aria-labelledby="verified" className="mt-16 grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
+      <section aria-labelledby="verified" className="mt-8 grid gap-8 notch notch-lg slab bg-surface p-6 sm:p-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
         <div className="flex flex-col gap-3">
           <h2 id="verified" className="font-pixel text-[2.5rem]">
             Which assets are verified
@@ -111,14 +111,15 @@ export default function HowPage() {
         <VerifiedAssets />
       </section>
 
-      <section aria-labelledby="costs" className="mt-16 grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
+      <section aria-labelledby="costs" className="mt-8 grid gap-8 notch notch-lg slab bg-surface p-6 sm:p-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
         <h2 id="costs" className="font-pixel text-[2.5rem]">
           What it costs
         </h2>
         <div className="flex max-w-2xl flex-col gap-3 text-[17px] text-muted">
           <p>
-            Trade Window takes no cut. Every action is a gno.land transaction with a network fee, and actions that store something new,
-            like opening a room or adding an asset, also lock a small storage deposit, as on every realm.
+            When a trade settles, Trade Window takes 0.5% of each coin and token that crosses, from each side. NFTs, take-backs and
+            cancellations are free. Every action is also a gno.land transaction with a network fee, and actions that store something
+            new, like opening a room or adding an asset, lock a small storage deposit, as on every realm.
           </p>
           <p>Practice rooms cost nothing at all: they run in your browser and never touch a chain.</p>
         </div>
