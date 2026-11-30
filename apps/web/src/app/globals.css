@@ -221,6 +221,26 @@
   }
 }
 
+/* A fake item shivers when pointed at: a few pixel steps, then still. */
+@keyframes pixel-shiver {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    filter: none;
+  }
+  25% {
+    transform: translate(-3px, 1px);
+    filter: hue-rotate(-24deg) saturate(1.7);
+  }
+  50% {
+    transform: translate(3px, -1px);
+  }
+  75% {
+    transform: translate(-1px, 2px);
+    filter: hue-rotate(24deg);
+  }
+}
+
 /* A figure that changed arrives from just below, like a counter ticking. */
 @keyframes figure-in {
   from {

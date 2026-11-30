@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { PaneDiagram, type DiagramState } from "@/components/brand/pane-diagram";
+import { Lamp } from "@/components/room/lamp";
 import { TradeStage, type Plate } from "@/components/trade/trade-stage";
 import type { StageItem, StageSide, StageState } from "@/components/trade/stage";
 import { WUGNOT_KEY } from "@/lib/chain/config";
@@ -130,6 +131,14 @@ export function TradeStory() {
               className="notch notch-lg h-full w-full bg-[#0b0e0d]"
               onUnavailable={() => setFlat(true)}
             />
+            {/* The trade bar's state, as a game HUD over the scene: the revision and both lamps. */}
+            <div aria-hidden className="pointer-events-none absolute left-3 top-3 flex items-center gap-2.5 notch bg-ground/85 px-3 py-1.5 sm:left-4 sm:top-4">
+              <span key={step.stage.version} className="figure-in font-pixel text-[20px] text-frost">
+                Revision {step.stage.version}
+              </span>
+              <Lamp side="maker" lit={step.stage.left.ready} className="h-5 w-5" />
+              <Lamp side="taker" lit={step.stage.right.ready} className="h-5 w-5" />
+            </div>
           </div>
         )}
         <ol className={cx("flex flex-col gap-6", flat && "lg:col-span-2 lg:grid lg:grid-cols-2")}>
@@ -159,7 +168,7 @@ export function TradeStory() {
 /** Room 1 on Onyx: a real settlement, read from the chain on 26 November 2026. */
 function Receipt() {
   return (
-    <div className="mt-2 flex flex-col gap-1 bg-raise p-4 text-[15px]">
+    <div className="notch well mt-2 flex flex-col gap-1 p-4 text-[15px]">
       <p>Room 1 settled in block 1,435,335.</p>
       <p className="text-muted">The taker received 1.0945 GNOT and the maker 1.99 wrapped GNOT, after the fee.</p>
       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 font-semibold">
