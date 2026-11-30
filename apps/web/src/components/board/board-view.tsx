@@ -12,6 +12,7 @@ import { useWallet } from "@/lib/wallet/store";
 import { Address } from "@/components/ui/address";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/field";
+import { QuietScene } from "@/components/trade/quiet-scene";
 import { toast } from "@/components/ui/toast";
 
 const SIDE_LABEL: Record<ListingSide, string> = { buy: "Buying", sell: "Selling", swap: "Swapping" };
@@ -115,7 +116,8 @@ function Board() {
         {list.loading && !list.data && <p className="text-[15px] text-muted">Reading the board…</p>}
 
         {list.data && list.data.listings.length === 0 && (
-          <div className="notch notch-lg slab bg-surface p-6">
+          <div className="flex flex-col gap-4 overflow-hidden notch notch-lg slab bg-surface p-6">
+            {side === "" && <QuietScene kind="waiting" className="-mx-6 -mt-6 h-44 self-stretch bg-[#0b0e0d] sm:h-52" />}
             <p className="text-[15px] text-muted">
               {side === "" ? "Nobody has posted yet. The first listing could be yours." : `No open ${SIDE_LABEL[side].toLowerCase()} listings right now.`}
             </p>
