@@ -373,7 +373,7 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
     present: !!room[s].address,
     ready: lockedNow(room[s], room),
     watched: party && s !== role,
-    items: room[s].assets.map((a) => ({ key: keyOf(a), ...itemLook(a, assetMeta(a.kind, a.denom, tokens)) })),
+    items: room[s].assets.map((a) => ({ key: keyOf(a), ...itemLook(a, assetMeta(a.kind, a.denom, tokens)), unverified: trustOf(a, verified)?.verified === false })),
   });
   const stageState: StageState = { left: stageSide(left), right: stageSide(right), version: room.version, status: room.status, expired };
   const plates = { left: plateOf(left), right: plateOf(right) };
