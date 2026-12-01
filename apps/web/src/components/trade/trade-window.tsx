@@ -17,11 +17,11 @@ import { useVenue } from "@/lib/venue/use-venue";
 import { WalletError } from "@/lib/wallet/adena";
 import { useWallet } from "@/lib/wallet/store";
 import { Button, buttonClass } from "@/components/ui/button";
-import { CopyButton } from "@/components/ui/copy";
 import { toast } from "@/components/ui/toast";
 import { WalletButton } from "@/components/wallet/wallet-button";
 import { AmountPicker, ANY } from "./amount-picker";
 import { ConfirmDialog, type ConfirmMode } from "./confirm-dialog";
+import { InvitePanel } from "./invite-panel";
 import { itemLook, itemName, keyOf, SLOTS, trustOf } from "./items";
 import { OfferPanel, type Marks } from "./offer-panel";
 import { SettlementReceiptPanel } from "./settlement-receipt";
@@ -265,12 +265,15 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
   const unseen = theirAssets.filter((a) => inspected[keyOf(a)] !== a.amount);
   // The change notice has done its job once every marked item has been looked at.
   const marked = unseen.length > 0 || Object.keys(marks.deltas).length > 0 || marks.removed.length > 0;
-  const pageUrl = typeof window !== "undefined" ? window.location.href : "";
   const canAct = party && ready;
   // While a price stands, the room is the price: changing a side would take it down.
   const canEdit = canAct && live && !offerUp;
-  // The maker hands out the link until the other side has put something in.
+  // The maker hands out the link until the other side has put something in,
+  // with the whole invitation while the seat waits: an open seat nobody has
+  // taken, or the one account the room is open to.
   const inviting = !practice && live && role === "maker" && room.taker.assets.length === 0;
+  const sendLink = inviting && (room.openSeat ? !room.taker.address : true);
+  const invitePanel = <InvitePanel roomId={room.id} path={`${venue.base}/${room.id}`} invited={room.openSeat ? "" : room.taker.address} expiresAt={room.expiresAt} />;
 
   // An ordinary room holding an asset that lost its verification cannot settle; say which, and how out.
   const lapsed =
@@ -373,7 +376,7 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
     present: !!room[s].address,
     ready: lockedNow(room[s], room),
     watched: party && s !== role,
-    items: room[s].assets.map((a) => ({ key: keyOf(a), ...itemLook(a, assetMeta(a.kind, a.denom, tokens)) })),
+    items: room[s].assets.map((a) => ({ key: keyOf(a), ...itemLook(a, assetMeta(a.kind, a.denom, tokens)), unverified: trustOf(a, verified)?.verified === false })),
   });
   const stageState: StageState = { left: stageSide(left), right: stageSide(right), version: room.version, status: room.status, expired };
   const plates = { left: plateOf(left), right: plateOf(right) };
@@ -535,15 +538,16 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
     >
       {live && room[right].assets.length === 0 && priceShown.length === 0 && (
         <div className="flex flex-col items-start gap-3">
-          <p className="text-[15px] text-muted">
-            {!room[right].address ? "Waiting for someone to join." : practice ? "The gnome trader is choosing what to offer…" : "Nothing offered yet."}
-          </p>
-          {inviting && pageUrl && <CopyButton text={pageUrl} label="Copy invite link" done="Link copied" className={buttonClass("secondary", "md")} />}
+          {sendLink ? (
+            invitePanel
+          ) : (
+            <p className="text-[15px] text-muted">
+              {!room[right].address ? "Waiting for someone to join." : practice ? "The gnome trader is choosing what to offer…" : "Nothing offered yet."}
+            </p>
+          )}
         </div>
       )}
-      {role === "maker" && offerUp && inviting && pageUrl && (
-        <CopyButton text={pageUrl} label="Copy invite link" done="Link copied" className={cx(buttonClass("secondary", "md"), "w-fit")} />
-      )}
+      {role === "maker" && offerUp && sendLink && invitePanel}
     </OfferPanel>
   );
 
