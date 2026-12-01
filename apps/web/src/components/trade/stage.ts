@@ -30,6 +30,8 @@ export interface StageItem {
   tier: Tier;
   /** An NFT's number. */
   badge: string;
+  /** Not on the verified list: the other side's gnome shakes its head when it lands. */
+  unverified?: boolean;
 }
 
 export interface StageSide {
@@ -368,6 +370,8 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
     for (const it of wanted.values()) {
       const obj = makeItem(owner, owner, it, freeSlot(owner));
       if (animate) obj.anim = { kind: "enter", t0: clock, dur: 0.65, from: obj.pos.clone().add(new THREE.Vector3(0, 1.0, 0)), to: obj.pos.clone(), hop: 0 };
+      // Something nobody has checked lands across the bridge: the other side's gnome shakes its head.
+      if (animate && it.unverified) pending.push({ at: clock + 0.6, run: () => gnomes[owner === "left" ? "right" : "left"]?.shake() });
     }
   }
 
@@ -389,7 +393,14 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
         });
     });
     pulseAt = clock + 0.55;
-    pending.push({ at: clock + 1.55, run: () => HALVES.forEach((h) => gnomes[h]?.hop(0.3)) });
+    pending.push({
+      at: clock + 1.55,
+      run: () =>
+        HALVES.forEach((h) => {
+          gnomes[h]?.hop(0.3);
+          gnomes[h]?.spin();
+        }),
+    });
   }
 
   function sendHome() {
@@ -445,6 +456,29 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
       lampTarget[h] = lit;
       if (!animate) lampLevel[h] = lit;
     });
+
+    // The gnomes react to what just happened, each a beat after the cause.
+    if (animate && prev) {
+      const across = (h: Half): Half => (h === "left" ? "right" : "left");
+      const toward = (h: Half) => (h === "left" ? 0.42 : -0.42);
+      HALVES.forEach((h) => {
+        const o = across(h);
+        // Someone takes the seat: the one already there turns to greet them.
+        if (open && !prev[h].present && next[h].present && next[o].present)
+          pending.push({
+            at: clock + 0.4,
+            run: () => {
+              gnomes[o]?.look(toward(o));
+              gnomes[o]?.hop(0.14);
+            },
+          });
+        // The other side gets ready: this one looks across at their lantern.
+        if (open && !next.expired && !prev[h].ready && next[h].ready && next[o].present) pending.push({ at: clock + 0.25, run: () => gnomes[o]?.look(toward(o)) });
+      });
+      // A trade that will not happen: both sigh.
+      if ((prev.status === "open" && next.status === "cancelled") || (open && !prev.expired && next.expired))
+        pending.push({ at: clock + 0.45, run: () => HALVES.forEach((h) => gnomes[h]?.sigh()) });
+    }
     closedTarget = next.status === "cancelled" || (open && next.expired) ? 1 : 0;
     if (!animate) closed = closedTarget;
     dirty = true;
@@ -528,7 +562,7 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
     clock < pulseAt + 1 ||
     clock < swingAt + 2.4 ||
     Math.abs(closed - closedTarget) > 0.002 ||
-    HALVES.some((h) => Math.abs(lampLevel[h] - lampTarget[h]) > 0.002);
+    HALVES.some((h) => Math.abs(lampLevel[h] - lampTarget[h]) > 0.002 || !!gnomes[h]?.busy);
 
   // Camera and framing.
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 200);
