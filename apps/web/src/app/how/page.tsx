@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { HowSteps } from "@/components/how/how-steps";
+import { Fold } from "@/components/how/fold";
+import { HowShows } from "@/components/how/how-shows";
 import { VerifiedAssets } from "@/components/site/verified-assets";
 import { LinkButton } from "@/components/ui/button";
 
@@ -19,73 +20,73 @@ const GUARANTEES = [
 
 export default function HowPage() {
   return (
-    <div className="py-10 lg:py-14">
-      <header className="shell flex flex-col gap-4">
-        <h1 className="font-pixel max-w-3xl text-[clamp(3.4rem,2.4rem+3.6vw,6rem)]">
-          Nothing moves until you are both ready on the same contents
-        </h1>
-        <p className="max-w-2xl text-[19px] text-muted">
-          A trade room is a small contract on Gno.land with two sides. It counts every change, and it swaps only what both people
-          got ready on.
-        </p>
-      </header>
-
-      <HowSteps className="mt-14 lg:mt-20" />
+    <div className="pb-10 lg:pb-14">
+      <HowShows />
 
       <div className="shell">
-        <section aria-labelledby="guarantees" className="mt-20 grid gap-8 notch notch-lg slab bg-surface p-6 sm:p-10 lg:mt-28 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
-          <div className="flex flex-col gap-3">
-            <h2 id="guarantees" className="font-pixel text-[2.5rem]">
-              What the realm holds to
-            </h2>
-            <p className="text-[15px] text-muted">
-              These rules are in the code and covered by its tests. The{" "}
-              <Link href="/contract" className="text-ink underline underline-offset-4">
-                contract reference
-              </Link>{" "}
-              lists every function and error.
-            </p>
-          </div>
-          <ul className="flex flex-col gap-4 text-[17px]">
-            {GUARANTEES.map((g) => (
-              <li key={g}>{g}</li>
-            ))}
-          </ul>
-        </section>
+        <div className="mt-8 flex flex-col gap-3 lg:mt-28 lg:gap-8">
+          <Fold
+            id="guarantees"
+            title="What the realm holds to"
+            intro={
+              <p>
+                These rules are in the code and covered by its tests. The{" "}
+                <Link href="/contract" className="text-ink underline underline-offset-4">
+                  contract reference
+                </Link>{" "}
+                lists every function and error.
+              </p>
+            }
+          >
+            <ul className="flex flex-col gap-4 text-[17px]">
+              {GUARANTEES.map((g) => (
+                <li key={g}>{g}</li>
+              ))}
+            </ul>
+          </Fold>
 
-        <section aria-labelledby="verified" className="mt-8 grid gap-8 notch notch-lg slab bg-surface p-6 sm:p-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
-          <div className="flex flex-col gap-3">
-            <h2 id="verified" className="font-pixel text-[2.5rem]">
-              Which assets are verified
-            </h2>
-            <p className="text-[15px] text-muted">
-              Anyone can register a token or an NFT under any name, so a room checks the full path, never the name. Ordinary rooms
-              take only assets on the realm&apos;s verified list. Each entry carries a public reason, counts a day after it is added,
-              and stops counting the moment it is removed. Gno.land has no shared list of official tokens yet: the only official
-              issuers are its own realms, such as the one that wraps GNOT.
-            </p>
-            <p className="text-[15px] text-muted">
-              An open-market room takes any registered asset, marks every unverified item and asks both sides to compare full paths.
-            </p>
-          </div>
-          <VerifiedAssets />
-        </section>
+          <Fold
+            id="verified"
+            title="Which assets are verified"
+            intro={
+              <>
+                <p>
+                  Anyone can register a token or an NFT under any name, so a room checks the full path, never the name. Ordinary rooms
+                  take only assets on the realm&apos;s verified list. Each entry carries a public reason, counts a day after it is added,
+                  and stops counting the moment it is removed. Gno.land has no shared list of official tokens yet: the only official
+                  issuers are its own realms, such as the one that wraps GNOT.
+                </p>
+                <p>An open-market room takes any registered asset, marks every unverified item and asks both sides to compare full paths.</p>
+              </>
+            }
+          >
+            <VerifiedAssets />
+          </Fold>
 
-        <section aria-labelledby="costs" className="mt-8 grid gap-8 notch notch-lg slab bg-surface p-6 sm:p-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
-          <h2 id="costs" className="font-pixel text-[2.5rem]">
-            What it costs
-          </h2>
-          <div className="flex max-w-2xl flex-col gap-3 text-[17px] text-muted">
-            <p>
-              When a trade settles, Trade Window takes 0.5% of each coin and token that crosses, from each side. NFTs, take-backs and
-              cancellations are free. Every action is also a gno.land transaction with a network fee, and actions that store something
-              new, like opening a room or adding an asset, lock a small storage deposit, as on every realm.
-            </p>
-            <p>Practice rooms cost nothing at all: they run in your browser and never touch a chain.</p>
-          </div>
-        </section>
+          <Fold id="costs" title="What it costs">
+            <div className="flex max-w-2xl flex-col gap-3 text-[17px] text-muted">
+              <p>
+                When a trade settles, Trade Window takes 0.5% of each coin and token that crosses, from each side. NFTs, take-backs and
+                cancellations are free. Every action is also a gno.land transaction with a network fee, and actions that store something
+                new, like opening a room or adding an asset, lock a small storage deposit, as on every realm.
+              </p>
+              <p>Practice rooms cost nothing at all: they run in your browser and never touch a chain.</p>
+            </div>
+          </Fold>
+        </div>
 
-        <div className="mt-16 flex flex-wrap gap-3">
+        <nav aria-label="More" className="mt-8 flex flex-col gap-1 lg:hidden">
+          {[
+            { href: "/contract", label: "Contract reference" },
+            { href: "/request", label: "Private trade request" },
+          ].map((l) => (
+            <Link key={l.href} href={l.href} className="notch flex h-12 items-center bg-surface px-4 text-[16px] text-ink active:bg-control">
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="mt-16 flex flex-wrap gap-3 max-lg:mt-8">
           <LinkButton href="/practice" variant="primary">
             Try it in a practice room
           </LinkButton>
@@ -93,6 +94,10 @@ export default function HowPage() {
             Open a room
           </LinkButton>
         </div>
+
+        <a href="/entry.html" className="mt-4 inline-flex min-h-11 items-center text-[15px] text-muted underline underline-offset-4 hover:text-ink">
+          How to check it
+        </a>
       </div>
     </div>
   );

@@ -61,18 +61,21 @@ function Board() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <header className="flex max-w-2xl flex-col gap-3">
             <h1 className="font-pixel text-shadow-scene text-[clamp(3rem,2.3rem+2.4vw,4.5rem)]">Board</h1>
-            <p className="text-shadow-scene text-[17px] text-muted">
-              Public offers, stored in the board realm on {network.name}. A listing holds no assets; a deal happens when you open a
-              room with its owner and you are both ready.
-            </p>
+            <p className="text-shadow-scene text-[15px] text-muted lg:text-[17px]">Public offers. A listing holds no assets.</p>
           </header>
-          <LinkButton href="/board/new" variant="primary">
+          <LinkButton href="/board/new" variant="primary" className="max-lg:hidden">
             Post a listing
           </LinkButton>
         </div>
       }
     >
-      <div className="shell">
+      {/* Outside the header, whose layer the page's panels paint over. */}
+      <div className="fixed inset-x-0 bottom-[var(--tabs)] z-30 bg-[linear-gradient(0deg,var(--color-ground)_55%,transparent)] px-4 pb-3 pt-6 lg:hidden">
+        <LinkButton href="/board/new" variant="primary" className="mx-auto h-[54px] w-full max-w-[28rem] justify-center">
+          Post a listing
+        </LinkButton>
+      </div>
+      <div className="shell max-lg:pb-24">
         {myOpen.length > 0 && (
           <section aria-labelledby="mine-title" className="mb-10 flex flex-col gap-4">
             <h2 id="mine-title" className="font-pixel text-[2.1rem]">

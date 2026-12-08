@@ -14,7 +14,16 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
+/** On a phone the form to open a room waits in a sheet behind one key. */
+async function openSheet(page: Page) {
+  const key = page.getByRole("button", { name: "New room" });
+  if (!(await key.isVisible())) return;
+  // The sheet may still be up from a step before.
+  if (!(await page.getByRole("dialog", { name: /New/ }).isVisible())) await key.click();
+}
+
 async function openTrade(page: Page) {
+  await openSheet(page);
   await page.getByRole("button", { name: "Open practice room" }).click();
   await expect(page).toHaveURL(/\/practice\/\d+$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Room");
@@ -86,6 +95,7 @@ test("a practice trade completes on the version both sides got ready on", async 
 
   await page.goto("/practice");
   await expect(page.getByRole("heading", { name: "Closed rooms" })).toBeVisible();
+  await openSheet(page);
   await expect(page.getByText("990", { exact: true })).toBeVisible();
   await expect(page.getByText("229.85", { exact: true })).toBeVisible();
   await expect(page.getByText("Gnome hats #12, Lanterns #3, Lanterns #7")).toBeVisible();
@@ -116,6 +126,7 @@ test("a big amount shows as a short count, and an NFT goes in and comes back who
 });
 
 test("an open seat is taken by the partner, and cancelling sends everything home", async ({ page }) => {
+  await openSheet(page);
   await page.getByRole("radio", { name: "Anyone with the link" }).click();
   await openTrade(page);
   // The partner takes the open seat and puts their items in.
@@ -129,6 +140,7 @@ test("an open seat is taken by the partner, and cancelling sends everything home
   await expect(page.getByText("Trade cancelled", { exact: true }).first()).toBeVisible();
 
   await page.goto("/practice");
+  await openSheet(page);
   await expect(page.getByText("1,000", { exact: true })).toBeVisible();
 });
 
@@ -170,6 +182,7 @@ test("two items go in with one confirmation", async ({ page }) => {
 });
 
 test("accepting the trader's named price completes the trade in one step, after the fee", async ({ page }) => {
+  await openSheet(page);
   await page.getByRole("button", { name: "Accept the trader's price" }).click();
   await expect(page).toHaveURL(/\/practice\/\d+$/);
   // What they ask for is shown on your side as wanted; what you get is theirs.
@@ -187,6 +200,7 @@ test("accepting the trader's named price completes the trade in one step, after 
 });
 
 test("a price you name is filled by the trader", async ({ page }) => {
+  await openSheet(page);
   await page.getByRole("button", { name: "Name your price to the trader" }).click();
   await expect(page).toHaveURL(/\/practice\/\d+$/);
   await stageFromWallet(page, COIN, "Amount of GNOT", "10");
@@ -214,6 +228,7 @@ test("an ordinary room refuses an unverified token; an open-market room takes it
   await wallet.getByRole("button", { name: "Close" }).click();
 
   await page.goto("/practice");
+  await openSheet(page);
   await page.getByRole("radio", { name: "Open market" }).click();
   await expect(page.getByText(/Anyone can register a token called GNOT or USDC/)).toBeVisible();
   await openTrade(page);

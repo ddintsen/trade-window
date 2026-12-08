@@ -6,7 +6,7 @@ import { cx } from "@/lib/cx";
 
 // A field is a well cut into the slab: typing happens inside the block.
 const control =
-  "w-full notch well px-3.5 pt-[3px] text-[15px] text-ink placeholder:text-muted/80 transition-colors duration-150 hover:bg-black/35 focus:bg-black/40 disabled:opacity-50";
+  "w-full notch well px-3.5 pt-[3px] text-[15px] max-lg:text-[16px] text-ink placeholder:text-muted/80 transition-colors duration-150 hover:bg-black/35 focus:bg-black/40 disabled:opacity-50";
 
 interface FieldProps {
   label: ReactNode;

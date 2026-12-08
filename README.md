@@ -1,6 +1,14 @@
 # Trade Window
 
-Swap GNOT, GRC20 tokens and NFTs with one counterparty on Gno.land. Nothing moves until both wallets lock the same version.
+**A trade room for two on Gno.land, for swapping things that have no order book (GNOT, GRC20 tokens, NFTs, whole bundles) with someone you do not have to trust.** A Gno realm holds both sides; you approve exactly what is on the table, and the second matching approval moves everything in one transaction. Change one item and every approval resets. It needs Gno because that promise is a few lines of readable code you can open on gno.land.
+
+| At a glance | |
+| --- | --- |
+| Live app | https://tradewindow.xyz ([how to check it](https://tradewindow.xyz/entry.html)), [practice with no wallet](https://tradewindow.xyz/practice) |
+| Realms | [`gno.land/r/nym-tradewindow001/rooms`](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms) and [`/board`](https://onyx.testnets.gno.land/r/nym-tradewindow001/board) |
+| Demo | [66-second walkthrough](https://dintsen.agency/assets/videos/trade-window/walkthrough.mp4), recorded before the current design |
+| Realm tests | 53 pass (49 rooms, 10 of them attacks, and 4 board): `scripts/gno/test-contracts.sh` |
+| On chain, 8 December 2026 | 1 room opened and settled, 7 transactions from 2 test wallets |
 
 [![Tests](https://github.com/ddintsen/trade-window/actions/workflows/tests.yml/badge.svg?branch=hackathon%2Fgnome-tavern-2026)](https://github.com/ddintsen/trade-window/actions/workflows/tests.yml)
 
@@ -56,6 +64,13 @@ Practice rooms run the same rules in the browser with play balances and a partne
 | Settlement work is bounded | At most [eight assets per side](gno/realms/tradewindow/rooms/rooms.gno#L56) |
 
 The threat model and the attacks the tests reproduce are in [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md). Every exported function and its refusals: [docs/CONTRACT.md](docs/CONTRACT.md).
+
+## Limits today
+
+- Testnet only and early: one settled two-party trade on Onyx, no outside users yet, and no listings on the board (8 December 2026).
+- NFT settlement is covered by realm tests and has no Onyx receipt yet.
+- One counterparty per room, up to eight assets per side.
+- No independent audit; the security review is our own.
 
 ## Deployed on Onyx
 
@@ -117,7 +132,7 @@ The script prints the five `NEXT_PUBLIC_*` values to set for the site.
 
 ## About this repository
 
-This is the canonical repository and the source of the [Gnome Tavern release](https://github.com/ddintsen/trade-window/releases/tag/gnome-tavern-2026). The default branch, `hackathon/gnome-tavern-2026`, is the code submitted to the hackathon. It is a fork of [dintsen/trade-window](https://github.com/dintsen/trade-window), the same author's earlier account, which holds the July 2026 off-chain prototype.
+This is the canonical repository and the source of the [Gnome Tavern release](https://github.com/ddintsen/trade-window/releases/tag/gnome-tavern-2026). The default branch, `hackathon/gnome-tavern-2026`, is the code submitted to the hackathon. It is a fork of [dintsen/trade-window](https://github.com/dintsen/trade-window), the same author's earlier account, which holds the June 2026 prototype.
 
 ## License
 

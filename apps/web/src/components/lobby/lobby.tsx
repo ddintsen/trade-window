@@ -17,6 +17,7 @@ import { feePercent } from "@/lib/chain/fee";
 import { MOSS_KEY, openPracticeOffer, PEBBLES_KEY, PRACTICE_ME, PRACTICE_PARTNER, resetPractice } from "@/lib/venue/practice";
 import type { Venue, VenueKind } from "@/lib/venue/types";
 import { useVenue } from "@/lib/venue/use-venue";
+import { PhoneSheet } from "@/components/ui/phone-sheet";
 import { WalletError } from "@/lib/wallet/adena";
 import { useWallet } from "@/lib/wallet/store";
 import { Address } from "@/components/ui/address";
@@ -39,24 +40,54 @@ export function Lobby({ kind, invite = "" }: { kind: VenueKind; invite?: string 
     <SceneHero
       head={
         <header className="flex max-w-2xl flex-col gap-3">
-          <h1 className="font-pixel text-shadow-scene text-[clamp(3rem,2.3rem+2.4vw,4.5rem)]">{practice ? "Practice rooms" : "Rooms"}</h1>
-          {practice && <p className="text-shadow-scene text-[17px] text-muted">Play balances, kept in this browser. Nothing touches a chain.</p>}
+          <h1 className="font-pixel text-shadow-scene text-[clamp(2.6rem,2rem+2.8vw,4.5rem)]">{practice ? "Practice rooms" : "Rooms"}</h1>
+          {practice && <p className="text-shadow-scene text-[15px] text-muted lg:text-[17px]">Play balances, kept in this browser. Nothing touches a chain.</p>}
+          <nav aria-label="Where the rooms are" className="notch grid w-full max-w-[22rem] grid-cols-2 gap-1 bg-surface/85 p-1 lg:hidden">
+            {[
+              { href: "/trade", label: network.name, on: !practice },
+              { href: "/practice", label: "Practice", on: practice },
+            ].map((t) => (
+              <Link key={t.href} href={t.href} aria-current={t.on ? "page" : undefined} className={cx("notch font-pixel flex h-11 items-center justify-center text-[20px]", t.on ? "bg-raise text-ink" : "text-muted")}>
+                {t.label}
+              </Link>
+            ))}
+          </nav>
         </header>
       }
     >
-      <div className="shell grid gap-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start">
-        <div className="order-2 lg:order-1">
+      <div className="shell grid gap-8 pb-24 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:pb-0">
+        {/* A phone visitor with no wallet sees the rooms that exist first. */}
+        <div className={cx("order-2 flex flex-col lg:order-1", !me && !practice && "max-lg:flex-col-reverse")}>
           <YourRooms kind={kind} venue={venue} me={me} ready={ready} />
           {!practice && <LatestRooms venue={venue} />}
         </div>
-        <aside className="order-1 flex flex-col gap-4 lg:sticky lg:top-24 lg:order-2">
-          <OpenRoomForm kind={kind} venue={venue} me={me} ready={ready} invite={practice ? "" : invite} />
+        <PhoneSheet label="New room" title={practice ? "New practice room" : "New room"} startOpen={!!invite} className="order-1 lg:sticky lg:top-24 lg:order-2 lg:flex lg:flex-col lg:gap-4">
+          {practice || ready || invite ? <OpenRoomForm kind={kind} venue={venue} me={me} ready={ready} invite={practice ? "" : invite} /> : <ConnectFirst />}
           {practice && <PracticePrice />}
           {practice ? <PracticeBalances venue={venue} /> : ready && me ? <TestnetBalance venue={venue} me={me} /> : null}
           {!practice && <GoToRoom venue={venue} />}
-        </aside>
+        </PhoneSheet>
       </div>
     </SceneHero>
+  );
+}
+
+/* A form nobody can send yet is noise: without a wallet, say what it takes and offer practice. */
+function ConnectFirst() {
+  return (
+    <section aria-labelledby="open-a-room" className="flex flex-col gap-4 notch notch-lg slab bg-surface p-5 sm:p-6">
+      <h2 id="open-a-room" className="font-pixel text-[2.1rem]">
+        Open a room
+      </h2>
+      <p className="text-[15px] text-muted">Connect Adena to open one. Practice rooms need no wallet.</p>
+      {/* On a computer the header already holds the wallet button. */}
+      <div className="lg:hidden">
+        <WalletButton block />
+      </div>
+      <LinkButton href="/practice" variant="primary">
+        Try a practice room
+      </LinkButton>
+    </section>
   );
 }
 
@@ -201,7 +232,9 @@ function YourRooms({ kind, venue, me, ready }: { kind: VenueKind; venue: Venue; 
         </h2>
         <div className="flex flex-col items-start gap-4 notch notch-lg slab bg-surface p-6">
           <p className="max-w-md text-[15px] text-muted">Connect Adena to see your rooms.</p>
-          <WalletButton />
+          <div className="lg:hidden">
+            <WalletButton />
+          </div>
         </div>
       </section>
     );
@@ -331,9 +364,9 @@ function RoomRow({
           <span className="font-medium text-ink">Room {room.id}</span>
           <span className="text-sm text-muted">
             {otherSide.address ? (
-              <>
+              <span className="max-lg:hidden">
                 with <Address value={otherSide.address} />
-              </>
+              </span>
             ) : (
               "Open seat"
             )}

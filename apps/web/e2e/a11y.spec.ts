@@ -27,6 +27,11 @@ test("no detectable violations in a practice trade mid-trade", async ({ page }) 
     sessionStorage.clear();
   });
   await page.reload();
+  const sheet = page.getByRole("button", { name: "New room" });
+  if (await sheet.isVisible()) {
+    await sheet.click();
+    await check(page);
+  }
   await page.getByRole("button", { name: "Open practice room" }).click();
   await expect(page).toHaveURL(/\/practice\/\d+$/);
   await expect(page.getByRole("button", { name: /^25 wrapped GNOT, not looked at yet$/ })).toBeVisible();
