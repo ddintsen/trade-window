@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { WalletButton } from "@/components/wallet/wallet-button";
 import { boardDeployed, network, roomsDeployed } from "@/lib/chain/config";
@@ -18,7 +17,7 @@ const NAV = [
   { href: "/how", label: "How it works", match: ["/how", "/contract"] },
 ];
 
-function NavLinks({ onNavigate, stacked = false }: { onNavigate?: () => void; stacked?: boolean }) {
+function NavLinks() {
   const path = usePathname() ?? "/";
   return (
     <>
@@ -28,17 +27,16 @@ function NavLinks({ onNavigate, stacked = false }: { onNavigate?: () => void; st
           <Link
             key={item.href}
             href={item.href}
-            onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cx(
               "relative notch transition-colors duration-150",
               "font-pixel",
-              stacked ? "py-3 text-[30px]" : "px-1 py-2 text-[23px]",
+              "px-1 py-2 text-[23px]",
               active ? "text-ink" : "text-muted hover:text-ink",
             )}
           >
             {item.label}
-            {active && !stacked && <span aria-hidden className="absolute inset-x-1 -bottom-0.5 h-[3px] bg-act" />}
+            {active && <span aria-hidden className="absolute inset-x-1 -bottom-0.5 h-[3px] bg-act" />}
           </Link>
         );
       })}
@@ -47,55 +45,26 @@ function NavLinks({ onNavigate, stacked = false }: { onNavigate?: () => void; st
 }
 
 export function Header() {
-  const path = usePathname();
-  // The menu belongs to the page it was opened on, so navigating closes it.
-  const [openOn, setOpenOn] = useState<string | null>(null);
-  const open = openOn !== null && openOn === path;
-  const setOpen = (next: boolean | ((o: boolean) => boolean)) =>
-    setOpenOn((typeof next === "function" ? next(open) : next) ? path : null);
-
   return (
-    <header className="sticky top-0 z-30 bg-ground/92 backdrop-blur-md">
-      <div className="shell grid h-16 grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
+    <header className="sticky top-0 z-30 bg-ground/92 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <div className="shell flex h-14 items-center justify-between gap-3 lg:grid lg:h-16 lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
         <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">
           <NavLinks />
         </nav>
-        <div className="justify-self-start lg:justify-self-center">
+        <div className="lg:justify-self-center">
           <Wordmark />
         </div>
-        <div className="hidden items-center justify-end gap-4 lg:flex">
-          {onChain && (
-            <>
-              <span className="text-sm text-muted" title={`Chain id ${network.chainId}`}>
-                {network.name}
-              </span>
+        {onChain && (
+          <div className="flex items-center justify-end gap-3 lg:gap-4">
+            <span className="text-[13px] text-muted max-[359px]:hidden lg:text-sm" title={`Chain id ${network.chainId}`}>
+              {network.name}
+            </span>
+            <div className="max-lg:hidden">
               <WalletButton />
-            </>
-          )}
-        </div>
-        <button
-          type="button"
-          className="font-pixel notch key justify-self-end bg-control px-4 pb-[5px] pt-1.5 text-[21px] text-ink lg:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
+            </div>
+          </div>
+        )}
       </div>
-      {open && (
-        <div id="mobile-menu" className="shell flex flex-col gap-2 pb-6 lg:hidden">
-          <nav aria-label="Main" className="flex flex-col">
-            <NavLinks stacked onNavigate={() => setOpen(false)} />
-          </nav>
-          {onChain && (
-            <>
-              <p className="pt-2 text-sm text-muted">{network.name}</p>
-              <WalletButton block />
-            </>
-          )}
-        </div>
-      )}
     </header>
   );
 }

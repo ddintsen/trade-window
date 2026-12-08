@@ -32,6 +32,8 @@ export interface StageItem {
   badge: string;
   /** Not on the verified list: the other side's gnome shakes its head when it lands. */
   unverified?: boolean;
+  /** Where on its blanket it is set down, when the page wants it in plain sight. */
+  slot?: number;
 }
 
 export interface StageSide {
@@ -55,10 +57,26 @@ export interface StageState {
   searching?: boolean;
 }
 
+/**
+ * Where the camera stands. "band" is the room's own view; "hero" is the
+ * start page's first screen; the rest are the close-ups of the walkthrough.
+ */
+export type CameraShot = "band" | "hero" | "yours" | "lamps" | "theirs" | "cross" | "far";
+
 export interface StageHandle {
   update(state: StageState): void;
   /** Frame the scene again, after the page's panels changed size. */
   reframe(): void;
+  /** Glide to another view. */
+  shot(name: CameraShot): void;
+  /** The left side's Ready being held down: 0 to 1, before it counts. */
+  charge(level: number): void;
+  /** The thing on the bridge under a point of the page, if any. */
+  itemAt(clientX: number, clientY: number): { key: string; half: "left" | "right" } | null;
+  /** Lift one thing a little, as a pointer would pick it up. */
+  hover(key: string | null): void;
+  /** Jolt the camera, as when the contract refuses something. */
+  knock(): void;
   dispose(): void;
 }
 
@@ -68,6 +86,12 @@ interface Options {
   /** Pixels on each edge covered by the page; the scene frames the bridge in what is left. */
   insets?: () => { top: number; bottom: number; left?: number; right?: number };
   onFirstFrame?: () => void;
+  /** The first view. "hero" also arrives from above and fills a whole screen. */
+  shot?: CameraShot;
+  /** A whole screen with words over it: drawn rich, names kept clear of the words. */
+  fence?: boolean;
+  /** Narrow screens keep their insets too (the page lays things over the scene there as well). */
+  alwaysInset?: boolean;
 }
 
 type Half = "left" | "right";
@@ -161,17 +185,21 @@ const FinishShader = {
     }`,
 };
 
-export function mountStage(container: HTMLElement, { reducedMotion, plates, insets, onFirstFrame }: Options): StageHandle {
+export function mountStage(container: HTMLElement, { reducedMotion, plates, insets, onFirstFrame, shot: firstShot = "band", fence = false }: Options): StageHandle {
   const small = Math.min(window.innerWidth, window.innerHeight) < 700 || /Mobi|Android/i.test(navigator.userAgent);
   const quality: "high" | "low" = small ? "low" : "high";
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === "high" ? 1.5 : 2));
+  const hero = firstShot === "hero";
+  const full = hero || fence;
+  const itemScale = full ? ITEM * 1.3 : ITEM;
+  const maxRatio = Math.min(window.devicePixelRatio || 1, quality === "high" ? 1.5 : 2);
+  renderer.setPixelRatio(maxRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = full ? 1.18 : 1.06;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(PAL.sky, 1);
   const canvas = renderer.domElement;
   canvas.setAttribute("aria-hidden", "true");
@@ -250,6 +278,7 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
     scene.add(g.root);
     gnomes[half] = g;
     gnomeSide[half] = side;
+    bridge.glass.tint(half, side);
   }
 
   // Items.
@@ -331,6 +360,57 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
   let closedTarget = 0;
   const lampLevel = { left: 0, right: 0 };
   const lampTarget = { left: 0, right: 0 };
+  // The window: shut while a trade is open, drawn back once it has gone through.
+  let glassOpen = 0;
+  let glassTarget = 0;
+  // The left Ready while it is being held, the swing of the camera on a swap, a lifted thing.
+  let charge = 0;
+  let chargeTarget = 0;
+  let sweepAt = -10;
+  let knockAt = -10;
+  let hovered: string | null = null;
+
+  // A burst of glass cubes out of the window as the goods cross.
+  const BITS = quality === "high" ? 150 : 80;
+  const bitGeo = bin.keep(new THREE.BoxGeometry(0.085, 0.085, 0.085));
+  const bitMat = bin.keep(new THREE.MeshBasicMaterial({ toneMapped: false }));
+  const bits = new THREE.InstancedMesh(bitGeo, bitMat, BITS);
+  bits.visible = false;
+  bits.frustumCulled = false;
+  scene.add(bits);
+  const bitRand = rng(2027);
+  const tones = [new THREE.Color(PAL.lamp.maker).multiplyScalar(1.7), new THREE.Color(PAL.lamp.taker).multiplyScalar(1.7), new THREE.Color(1.6, 1.7, 1.6)];
+  const bitState = Array.from({ length: BITS }, (_, i) => {
+    const a = bitRand() * Math.PI * 2;
+    const out = 0.5 + bitRand() * 2.4;
+    bits.setColorAt(i, tones[i % 7 === 0 ? 2 : i % 2]);
+    return {
+      v: new THREE.Vector3((i % 2 === 0 ? 1 : -1) * (0.3 + bitRand() * 2.6), 0.8 + bitRand() * 3.1, Math.sin(a) * out * 0.7),
+      p: new THREE.Vector3((bitRand() - 0.5) * 0.2, DECK + 0.2 + bitRand() * 0.8, (bitRand() - 0.5) * 1.3),
+      spin: bitRand() * 9,
+      size: 0.45 + bitRand() * 0.9,
+      life: 1.1 + bitRand() * 0.9,
+    };
+  });
+  let burstAt = -10;
+  const bit = new THREE.Object3D();
+  function stepBits() {
+    const t = clock - burstAt;
+    const on = t >= 0 && t < 2.1;
+    bits.visible = on;
+    if (!on) return;
+    bitState.forEach((b, i) => {
+      const k = Math.min(1, t / b.life);
+      const drag = (1 - Math.exp(-1.9 * t)) / 1.9;
+      bit.position.set(b.p.x + b.v.x * drag, b.p.y + b.v.y * drag - 1.25 * t * t, b.p.z + b.v.z * drag);
+      bit.rotation.set(t * b.spin, t * b.spin * 0.7, 0);
+      bit.scale.setScalar(Math.max(0.001, b.size * (1 - k * k)));
+      bit.updateMatrix();
+      bits.setMatrixAt(i, bit.matrix);
+    });
+    bits.instanceMatrix.needsUpdate = true;
+  }
+
   const pending: { at: number; run: () => void }[] = [];
 
   /** Lay the items out as the state says; `drop` sets each one down into its slot. */
@@ -368,7 +448,7 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
       wanted.delete(obj.key);
     }
     for (const it of wanted.values()) {
-      const obj = makeItem(owner, owner, it, freeSlot(owner));
+      const obj = makeItem(owner, owner, it, it.slot !== undefined && !occupied[owner][it.slot] ? it.slot : freeSlot(owner));
       if (animate) obj.anim = { kind: "enter", t0: clock, dur: 0.65, from: obj.pos.clone().add(new THREE.Vector3(0, 1.0, 0)), to: obj.pos.clone(), hop: 0 };
       // Something nobody has checked lands across the bridge: the other side's gnome shakes its head.
       if (animate && it.unverified) pending.push({ at: clock + 0.6, run: () => gnomes[owner === "left" ? "right" : "left"]?.shake() });
@@ -389,12 +469,14 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
           o.half = dest;
           o.slot = i;
           occupied[dest][i] = o;
-          o.anim = { kind: "cross", t0: clock + i * 0.09 + (owner === "right" ? 0.05 : 0), dur: 1.25, from, to: slotPosition(dest, i), hop: 0.7 };
+          o.anim = { kind: "cross", t0: clock + 0.34 + i * 0.09 + (owner === "right" ? 0.05 : 0), dur: 1.3, from, to: slotPosition(dest, i), hop: 0.9 };
         });
     });
-    pulseAt = clock + 0.55;
+    pulseAt = clock + 0.9;
+    burstAt = clock + 0.86;
+    sweepAt = clock;
     pending.push({
-      at: clock + 1.55,
+      at: clock + 1.95,
       run: () =>
         HALVES.forEach((h) => {
           gnomes[h]?.hop(0.3);
@@ -481,6 +563,8 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
     }
     closedTarget = next.status === "cancelled" || (open && next.expired) ? 1 : 0;
     if (!animate) closed = closedTarget;
+    glassTarget = settled ? 1 : 0;
+    if (!animate) glassOpen = glassTarget;
     dirty = true;
     if (prev) wake();
     schedule();
@@ -504,10 +588,16 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
     HALVES.forEach((h) => {
       gnomes[h]?.update(dt, time, m, life > 0);
       lampLevel[h] = m ? damp(lampLevel[h], lampTarget[h], 6, dt) : lampTarget[h];
-      const flicker = lampLevel[h] > 0.05 ? 1 + (Math.sin(time * 9.1 + (h === "left" ? 0 : 2)) * 0.04 + Math.sin(time * 23.7) * 0.02) * life : 1;
-      bridge.lamps[h].set(lampLevel[h] * flicker);
-      rugMats[h].emissiveIntensity = lampLevel[h] * 0.16 * flicker;
+      const lit = h === "left" ? Math.max(lampLevel[h], charge * 0.8) : lampLevel[h];
+      const flicker = lit > 0.05 ? 1 + (Math.sin(time * 9.1 + (h === "left" ? 0 : 2)) * 0.04 + Math.sin(time * 23.7) * 0.02) * life : 1;
+      bridge.lamps[h].set(lit * flicker);
+      rugMats[h].emissiveIntensity = lit * 0.16 * flicker;
     });
+    charge = m ? damp(charge, chargeTarget, 14, dt) : chargeTarget;
+    // The window draws back quickly and closes slowly.
+    glassOpen = m ? damp(glassOpen, glassTarget, glassTarget > glassOpen ? 6 : 3, dt) : glassTarget;
+    bridge.glass.set(Math.max(lampLevel.left, charge), lampLevel.right, glassOpen);
+    stepBits();
 
     closed = m ? damp(closed, closedTarget, 4, dt) : closedTarget;
     const pulse = span(clock, pulseAt, pulseAt + 0.15) * (1 - span(clock, pulseAt + 0.15, pulseAt + 0.9));
@@ -551,7 +641,8 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
         }
       }
       o.mesh.group.position.copy(p);
-      o.mesh.group.scale.setScalar(Math.max(0.001, scale) * ITEM);
+      if (hovered === o.key && !o.anim) o.mesh.group.position.y += 0.14;
+      o.mesh.group.scale.setScalar(Math.max(0.001, scale) * itemScale * (hovered === o.key && !o.anim ? 1.08 : 1));
       o.mesh.group.rotation.set(0, o.turn + spin + (o.half === "left" ? 0.25 : -0.25), 0);
     }
   }
@@ -561,37 +652,109 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
     pending.length > 0 ||
     clock < pulseAt + 1 ||
     clock < swingAt + 2.4 ||
+    clock < sweepAt + 2.6 ||
+    clock < knockAt + 0.5 ||
+    clock < burstAt + 2.2 ||
     Math.abs(closed - closedTarget) > 0.002 ||
+    Math.abs(glassOpen - glassTarget) > 0.002 ||
+    Math.abs(charge - chargeTarget) > 0.002 ||
+    arriving() ||
+    gliding() ||
     HALVES.some((h) => Math.abs(lampLevel[h] - lampTarget[h]) > 0.002 || !!gnomes[h]?.busy);
 
-  // Camera and framing.
+  // Camera and framing. Each view says where it looks from and what must be
+  // in frame; the distance and the aim are solved for the screen's shape, so
+  // the same view holds on a phone and a wide screen.
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 200);
-  const target = new THREE.Vector3(0, 0.8, 0);
-  const yaw = -0.08;
-  const pitch = 0.8;
-  const baseDir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).normalize();
-  let distance = 20;
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  const focus = {
-    wide: {
-      x: [V(-5.9, 0, 0.2), V(5.9, 0, 0.2)],
-      y: [V(0, 2.6, -0.4), V(-GNOME_X, 2.85, 0), V(GNOME_X, 2.85, 0), V(0, 0, 1.3)],
-    },
-    narrow: {
-      x: [V(-5.0, 0.4, 0.3), V(5.0, 0.4, 0.3)],
-      y: [V(0, 2.8, -0.4), V(-GNOME_X, 2.65, 0), V(GNOME_X, 2.65, 0), V(0, 0, 1.4)],
-    },
-  };
+  interface View {
+    yaw: number;
+    pitch: number;
+    x: THREE.Vector3[];
+    y: THREE.Vector3[];
+    mx: number;
+    my: number;
+    /** Whose nameplates must stay inside the frame. */
+    plates: Half[];
+  }
+  const heads = [V(-GNOME_X, 2.85, 0), V(GNOME_X, 2.85, 0)];
+  function viewFor(name: CameraShot, freeAspect: number): View {
+    const narrow = freeAspect < 1.75;
+    const band: View = narrow
+      ? { yaw: -0.08, pitch: 0.8, x: [V(-5.0, 0.4, 0.3), V(5.0, 0.4, 0.3)], y: [V(0, 2.8, -0.4), V(-GNOME_X, 2.65, 0), V(GNOME_X, 2.65, 0), V(0, 0, 1.4)], mx: 0.06, my: 0.08, plates: HALVES }
+      : { yaw: -0.08, pitch: 0.8, x: [V(-5.9, 0, 0.2), V(5.9, 0, 0.2)], y: [V(0, 2.6, -0.4), ...heads, V(0, 0, 1.3)], mx: 0.03, my: 0.08, plates: HALVES };
+    // An upright whole screen looks along the bridge, whatever the wide shot would have been.
+    if (name === "hero" || (full && freeAspect < 1.65 && name !== "yours" && name !== "theirs")) {
+      // Upright screens look along the bridge from your shore: you in front, them across.
+      if (freeAspect < 1.65) {
+        const all = [V(-GNOME_X - 0.3, 0.2, 0.7), V(GNOME_X + 0.3, 0.2, -0.7), V(-GNOME_X, 2.6, 0), V(GNOME_X, 2.6, 0), V(0, 2.65, 0)];
+        const yaw = freeAspect < 0.9 ? -1.05 : freeAspect < 1.3 ? -0.86 : -0.66;
+        return { yaw, pitch: 0.64, x: all, y: all, mx: 0.02, my: 0.01, plates: HALVES };
+      }
+      const all = [V(-GNOME_X - 0.35, 0.3, 0.5), V(GNOME_X + 0.35, 0.3, -0.2), V(-GNOME_X, 2.45, 0), V(GNOME_X, 2.45, 0), V(0, 2.5, -0.4), V(0, 0, 1.1)];
+      return { yaw: -0.34, pitch: 0.46, x: all, y: all, mx: 0.0, my: -0.02, plates: HALVES };
+    }
+    if (name === "yours" || name === "theirs") {
+      const s = name === "yours" ? -1 : 1;
+      const all = [V(s * (GNOME_X + 0.9), 0.2, 0.7), V(s * 0.1, 0.2, 0.9), V(s * GNOME_X, 2.75, 0), V(0, 2.5, -0.4)];
+      return { yaw: s * 0.32, pitch: 0.56, x: all, y: all, mx: 0.09, my: 0.05, plates: [name === "yours" ? "left" : "right"] };
+    }
+    if (name === "lamps") {
+      const all = [V(-GNOME_X - 0.4, 0.2, 0.4), V(GNOME_X + 0.4, 0.2, 0.4), V(-3.7, 2.35, -1.15), V(3.7, 2.35, -1.15), ...heads];
+      return { yaw: 0.02, pitch: 0.46, x: all, y: all, mx: 0.03, my: 0.05, plates: HALVES };
+    }
+    if (name === "cross") {
+      const all = [V(-GNOME_X, 0.3, 0.7), V(GNOME_X, 0.3, 0.7), ...heads, V(0, 2.9, 0)];
+      return { yaw: -0.55, pitch: 0.52, x: all, y: all, mx: 0.03, my: 0.05, plates: HALVES };
+    }
+    if (name === "far") {
+      const all = [V(-6.6, 0, 0.2), V(6.6, 0, 0.2), V(0, 2.8, -0.6), V(0, -0.2, 2.0), ...heads];
+      return { yaw: 0.2, pitch: 0.92, x: all, y: all, mx: 0.04, my: 0.06, plates: HALVES };
+    }
+    return band;
+  }
+
+  interface Pose {
+    yaw: number;
+    pitch: number;
+    distance: number;
+    target: THREE.Vector3;
+  }
+  let shotName: CameraShot = firstShot;
+  const pose: Pose = { yaw: -0.08, pitch: 0.8, distance: 20, target: V(0, 0.8, 0) };
+  const goal: Pose = { yaw: -0.08, pitch: 0.8, distance: 20, target: V(0, 0.8, 0) };
   const tmp = new THREE.Vector3();
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  // The hero arrives from above over the treetops, once.
+  const ARRIVE = 2.6;
+  let arrivedAt: number | null = null;
+  const arriving = () => hero && !reducedMotion && (arrivedAt === null || clock < arrivedAt + ARRIVE);
+  const gliding = () => Math.abs(pose.distance - goal.distance) > 0.01 || Math.abs(pose.yaw - goal.yaw) > 0.002 || Math.abs(pose.pitch - goal.pitch) > 0.002 || pose.target.distanceToSquared(goal.target) > 0.0001;
 
-  function aim() {
-    const dir = baseDir.clone();
-    dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), pointer.x * 0.05);
-    dir.applyAxisAngle(new THREE.Vector3(1, 0, 0), -pointer.y * 0.025);
-    camera.position.copy(target).addScaledVector(dir, distance);
+  function stand(yaw: number, pitch: number, distance: number, target: THREE.Vector3) {
+    camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(distance).add(target);
     camera.lookAt(target);
     camera.updateMatrixWorld();
+  }
+
+  function aim() {
+    const sw = span(clock, sweepAt, sweepAt + 2.6);
+    const bell = reducedMotion ? 0 : Math.sin(easeOut(sw) * Math.PI);
+    const left = arriving() ? 1 - (arrivedAt === null ? 0 : easeOut(span(clock, arrivedAt, arrivedAt + ARRIVE))) : 0;
+    const struck = span(clock, knockAt, knockAt + 0.5);
+    const jolt = struck > 0 && struck < 1 ? Math.sin(struck * 34) * (1 - struck) * 0.03 : 0;
+    const yaw = pose.yaw + pointer.x * (hero ? 0.09 : 0.05) + bell * (hero ? 0.22 : 0.07) + charge * 0.05 + left * 0.5 + jolt;
+    const pitch = pose.pitch - pointer.y * 0.025 - bell * 0.04 + left * 0.5;
+    const distance = pose.distance * (1 - bell * (hero ? 0.09 : 0.05) - charge * 0.06) * (1 + left * 0.75);
+    stand(yaw, pitch, distance, pose.target);
+  }
+
+  function glide(dt: number) {
+    if (!gliding()) return;
+    pose.yaw = damp(pose.yaw, goal.yaw, 2.4, dt);
+    pose.pitch = damp(pose.pitch, goal.pitch, 2.4, dt);
+    pose.distance = damp(pose.distance, goal.distance, 2.4, dt);
+    pose.target.set(damp(pose.target.x, goal.target.x, 2.4, dt), damp(pose.target.y, goal.target.y, 2.4, dt), damp(pose.target.z, goal.target.z, 2.4, dt));
   }
 
   // Post: ambient occlusion, a little bloom for the lanterns, the tone map,
@@ -606,6 +769,20 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
     gtao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
     gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
     composer.addPass(gtao);
+    // Light, mist and glass are not solid: left in, the occlusion pass paints
+    // a dark square behind every halo.
+    const pass = gtao as unknown as { _visibilityCache: THREE.Object3D[]; _overrideVisibility(): void };
+    const base = pass._overrideVisibility.bind(pass);
+    pass._overrideVisibility = () => {
+      base();
+      scene.traverse((o) => {
+        const material = (o as THREE.Mesh).material as THREE.Material | undefined;
+        if (o.visible && material && !Array.isArray(material) && material.transparent) {
+          o.visible = false;
+          pass._visibilityCache.push(o);
+        }
+      });
+    };
   }
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.45, 0.92);
   composer.addPass(bloom);
@@ -619,13 +796,16 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
 
   let width = 0;
   let height = 0;
-  function frame() {
+  // How far down the words above the scene reach, in pixels.
+  let headline = 0;
+  /** Solve the view for the screen as it is; `move` glides there instead of cutting. */
+  function frame(move = false) {
     if (width === 0 || height === 0) return;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     const cover = insets?.() ?? { top: 0, bottom: 0 };
     const inset = Math.min(height * 0.5, Math.max(0, cover.bottom));
-    const topInset = Math.min(height * 0.3, Math.max(0, cover.top));
+    const topInset = Math.min(height * (full ? 0.45 : 0.3), Math.max(0, cover.top));
     // Text or cards may cover a side; at least three tenths of the width stay for the bridge.
     let leftInset = Math.max(0, cover.left ?? 0);
     let rightInset = Math.max(0, cover.right ?? 0);
@@ -636,42 +816,42 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
     }
     const bottom = -1 + (2 * inset) / height;
     const top = 1 - (2 * topInset) / height;
+    headline = topInset;
     const left = -1 + (2 * leftInset) / width;
     const right = 1 - (2 * rightInset) / width;
     // The shape of the part left uncovered decides the framing, not the canvas's.
-    const pts = (width - leftInset - rightInset) / Math.max(1, height - topInset - inset) >= 1.75 ? focus.wide : focus.narrow;
-    const marginX = pts === focus.narrow ? 0.06 : 0.03;
-    const marginY = 0.08;
-    target.set(0, 0.8, 0);
-    for (let k = 0; k < 8; k++) {
-      aim();
+    const view = viewFor(shotName, (width - leftInset - rightInset) / Math.max(1, height - topInset - inset));
+    const target = V(0, 0.8, 0);
+    let distance = goal.distance;
+    for (let k = 0; k < 12; k++) {
+      stand(view.yaw, view.pitch, distance, target);
       let minX = Infinity;
       let maxX = -Infinity;
       let minY = Infinity;
       let maxY = -Infinity;
-      for (const p of pts.x) {
+      for (const p of view.x) {
         tmp.copy(p).project(camera);
         minX = Math.min(minX, tmp.x);
         maxX = Math.max(maxX, tmp.x);
       }
-      for (const p of pts.y) {
+      for (const p of view.y) {
         tmp.copy(p).project(camera);
         minY = Math.min(minY, tmp.y);
         maxY = Math.max(maxY, tmp.y);
       }
       // The nameplates are part of the picture: keep them inside the frame.
-      HALVES.forEach((h) => {
+      view.plates.forEach((h) => {
         const el = plates[h];
         if (!el) return;
         const x = h === "left" ? -GNOME_X : GNOME_X;
         tmp.set(x, forest.heightAt(x, 0.15) + PLATE_HEIGHT, 0.15).project(camera);
-        const half = Math.max(el.offsetWidth, 150) / width;
+        const half = Math.max(el.offsetWidth, full ? 90 : 150) / width;
         minX = Math.min(minX, tmp.x - half);
         maxX = Math.max(maxX, tmp.x + half);
         maxY = Math.max(maxY, tmp.y + (2 * Math.max(el.offsetHeight, 48)) / height);
       });
-      const spanX = (maxX - minX) / (right - left - 2 * marginX);
-      const spanY = (maxY - minY) / (top - bottom - 2 * marginY);
+      const spanX = (maxX - minX) / (right - left - 2 * view.mx);
+      const spanY = (maxY - minY) / (top - bottom - 2 * view.my);
       distance *= Math.max(spanX, spanY);
       const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
       const across = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
@@ -679,14 +859,26 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
       target.addScaledVector(up, ((minY + maxY) / 2 - (top + bottom) / 2) * worldPerNdc);
       target.addScaledVector(across, ((minX + maxX) / 2 - (left + right) / 2) * worldPerNdc * camera.aspect);
     }
+    goal.yaw = view.yaw;
+    goal.pitch = view.pitch;
+    goal.distance = distance;
+    goal.target.copy(target);
+    if (!move || reducedMotion) {
+      pose.yaw = goal.yaw;
+      pose.pitch = goal.pitch;
+      pose.distance = goal.distance;
+      pose.target.copy(goal.target);
+    }
     aim();
-    fog.near = distance * 0.9;
-    fog.far = distance * 1.85;
+    fog.near = distance * (full ? 0.95 : 0.9);
+    fog.far = distance * (full ? 2.0 : 1.85);
     // Keep the bridge sharp; let the far trees and the foreground soften.
-    tmp.set(0, DECK, 0).project(camera);
+    stand(goal.yaw, goal.pitch, goal.distance, goal.target);
+    tmp.set(0, DECK + 0.4, 0).project(camera);
     const focusLine = (tmp.y + 1) / 2;
     hTilt.uniforms.r.value = focusLine;
     vTilt.uniforms.r.value = focusLine;
+    aim();
   }
 
   const resize = () => {
@@ -696,12 +888,16 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
     if (w !== width || h !== height) {
       width = w;
       height = h;
+      // A whole screen of scene is drawn a little coarser, so it keeps its frame rate.
+      const ratio = Math.max(1, Math.min(maxRatio, Math.sqrt(3_400_000 / (w * h))));
+      renderer.setPixelRatio(ratio);
+      composer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
       composer.setSize(w, h);
       const pr = renderer.getPixelRatio();
       hTilt.uniforms.h.value = 1.6 / (w * pr);
       vTilt.uniforms.v.value = 1.6 / (h * pr);
-      bloom.strength = w < 600 ? 0.35 : 0.5;
+      bloom.strength = w < 600 ? 0.35 : full ? 0.62 : 0.5;
     }
     frame();
     dirty = true;
@@ -743,14 +939,24 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
       const present = shown ? shown[h].present : true;
       plateAt.set(g.root.position.x, g.root.position.y + (present ? g.plateHeight : 1.1), g.root.position.z);
       plateAt.project(camera);
-      const x = ((plateAt.x + 1) / 2) * width;
-      const y = ((1 - plateAt.y) / 2) * height;
+      // On a whole screen the words lie over the sky and a close-up may leave a gnome
+      // at the edge: a name, and what its gnome says, stay clear and inside.
+      const bubble = el.querySelector<HTMLElement>("[data-says]");
+      const half = Math.max(el.offsetWidth, bubble?.offsetWidth ?? 0) / 2 + 8;
+      const across = ((plateAt.x + 1) / 2) * width;
+      const x = full ? Math.min(width - half, Math.max(half, across)) : across;
+      // A gnome a close-up has left out of the picture takes its name with it.
+      const gone = full && (across < -24 || across > width + 24);
+      const y = Math.max(((1 - plateAt.y) / 2) * height, full ? headline + el.offsetHeight + (bubble?.offsetHeight ?? 0) : 0);
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
-      el.style.visibility = "visible";
+      el.style.visibility = gone ? "hidden" : "visible";
     });
   }
 
   let lastRender = 0;
+  // Nothing is drawn until the shaders are built (see the end of this function).
+  let built = false;
+  let gone = false;
   function tick(now: number) {
     raf = 0;
     // The forest alone runs at 30 frames a second; trade moments at full rate.
@@ -779,7 +985,9 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
       pointer.x = damp(pointer.x, pointer.tx, 3, dt);
       pointer.y = damp(pointer.y, pointer.ty, 3, dt);
     }
+    if (arrivedAt === null) arrivedAt = clock;
     step(dt);
+    glide(dt);
     aim();
     placePlates();
     finish.uniforms.time.value = time;
@@ -793,7 +1001,7 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
   }
 
   function schedule() {
-    if (raf) return;
+    if (raf || !built) return;
     const settling = Math.abs(pointer.tx - pointer.x) > 0.002 || Math.abs(pointer.ty - pointer.y) > 0.002;
     if (!onScreen || document.hidden || (!dirty && !animating() && ambientLevel() <= 0 && !settling)) {
       stopped = true;
@@ -809,10 +1017,75 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
 
   resize();
 
+  // Compiling the scene's shaders in one go held the page still for seconds on
+  // Windows. Asked for ahead of the first frame they are built beside the page,
+  // which goes on answering meanwhile. This runs after the caller's first
+  // update, so the goods on the bridge are built with the rest.
+  queueMicrotask(async () => {
+    try {
+      if (gone) return;
+      renderer.setRenderTarget(composer.readBuffer);
+      const ready = renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(null);
+      // A lost graphics context never reports back: draw anyway after a while.
+      await Promise.race([ready, new Promise((done) => setTimeout(done, 12_000))]);
+    } catch {
+      // The first frame will build whatever is missing.
+    }
+    if (gone) return;
+    built = true;
+    dirty = true;
+    schedule();
+  });
+
+  const ray = new THREE.Raycaster();
   return {
     update,
     reframe() {
       frame();
+      dirty = true;
+      schedule();
+    },
+    shot(name) {
+      if (name === shotName) return;
+      shotName = name;
+      frame(!!shown);
+      dirty = true;
+      wake();
+      schedule();
+    },
+    knock() {
+      if (!motion()) return;
+      knockAt = clock;
+      wake();
+    },
+    charge(level) {
+      chargeTarget = clamp01(level);
+      if (reducedMotion) charge = chargeTarget;
+      dirty = true;
+      wake();
+      schedule();
+    },
+    itemAt(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      ray.setFromCamera(new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, 1 - ((clientY - rect.top) / rect.height) * 2), camera);
+      let best: { key: string; half: Half } | null = null;
+      let near = Infinity;
+      for (const o of items) {
+        if (o.anim) continue;
+        // A little around each thing counts, so a fingertip finds it.
+        const hit = ray.ray.distanceSqToPoint(tmp.copy(o.pos).setY(o.pos.y + 0.28));
+        if (hit < 0.2 && hit < near) {
+          near = hit;
+          best = { key: o.key, half: o.half };
+        }
+      }
+      return best;
+    },
+    hover(key) {
+      if (key === hovered) return;
+      hovered = key;
       dirty = true;
       schedule();
     },
@@ -831,8 +1104,10 @@ export function mountStage(container: HTMLElement, { reducedMotion, plates, inse
       forest.dispose();
       bridge.dispose();
       parts.dispose();
+      bits.dispose();
       gtao?.dispose();
       bin.dispose();
+      gone = true;
       composer.dispose();
       rt.dispose();
       renderer.dispose();

@@ -9,22 +9,13 @@ export function Lamp({ side, lit, className }: { side: "maker" | "taker"; lit: b
   const glass = GLASS[side];
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={cx("h-7 w-7 shrink-0", className)}>
-      {lit && <rect x="0" y="0" width="24" height="24" rx="6" fill={glass.core} opacity="0.18" />}
-      <rect
-        x="3"
-        y="3"
-        width="18"
-        height="18"
-        rx="4"
+      <path
+        d="M7 3h10v2h2v2h2v10h-2v2h-2v2H7v-2H5v-2H3V7h2V5h2z"
         fill={lit ? glass.rim : "#313b37"}
         style={{ transition: "fill 400ms var(--ease-out-soft)" }}
       />
-      <rect
-        x="7.5"
-        y="7.5"
-        width="9"
-        height="9"
-        rx="2.2"
+      <path
+        d="M9.5 7.5h5v2h2v5h-2v2h-5v-2h-2v-5h2z"
         fill={lit ? glass.core : "#171d1b"}
         style={{ transition: "fill 400ms var(--ease-out-soft)" }}
       />

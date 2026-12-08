@@ -4,6 +4,7 @@
 // lights when its side is ready.
 
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { Bin, Grid, haloTexture, labelTexture, meshGrid, PAL, pick, rng, voxels, type Side, type Vox } from "./kit";
 
 export const DECK = 0.3; // the deck's top
@@ -16,7 +17,20 @@ export interface Lantern {
   set(level: number): void;
 }
 
+/**
+ * The window itself: two thin walls of glass blocks standing in the booth,
+ * one in each side's tint (the mark, made of something). A side's Ready
+ * lights its wall; when the trade goes through, the blocks draw back into
+ * the frame and the goods cross.
+ */
+export interface Glass {
+  tint(half: "left" | "right", side: Side): void;
+  /** Lit levels of both walls (0 to 1) and how far the window stands open. */
+  set(left: number, right: number, open: number): void;
+}
+
 export interface Bridge {
+  glass: Glass;
   group: THREE.Group;
   arch: Lantern;
   lamps: Record<"left" | "right", Lantern>;
@@ -141,6 +155,65 @@ export function createBridge(groundAt: (x: number, z: number) => number, font: s
   hang(lampAt.left, lamps.left, 0.1);
   hang(lampAt.right, lamps.right, 0.1);
 
+  // The glass in the booth, a wall for each half.
+  const block = bin.keep(new RoundedBoxGeometry(0.085, 0.2, 0.225, 2, 0.026));
+  const cols = 6;
+  const rows = 4;
+  const cell = (c: number, r: number) => new THREE.Vector3(0, DECK + 0.14 + r * 0.228, (c - (cols - 1) / 2) * 0.25);
+  const wall = (x: number) => {
+    const mat = bin.keep(
+      new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.1, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.2, transparent: true, opacity: 0.4, depthWrite: false }),
+    );
+    const blocks = new THREE.InstancedMesh(block, mat, cols * rows);
+    blocks.renderOrder = 3;
+    blocks.position.x = x;
+    blocks.frustumCulled = false;
+    group.add(blocks);
+    return { mat, blocks };
+  };
+  const walls = { left: wall(-0.07), right: wall(0.07) };
+  const dummy = new THREE.Object3D();
+  let opened = -1;
+  const lay = (open: number) => {
+    if (Math.abs(open - opened) < 0.0005) return;
+    opened = open;
+    (["left", "right"] as const).forEach((h, w) => {
+      let i = 0;
+      for (let c = 0; c < cols; c++) {
+        for (let r = 0; r < rows; r++) {
+          const at = cell(c, r);
+          // The middle goes first; each block slides to its own post and thins out.
+          const d = Math.abs(c - (cols - 1) / 2) / ((cols - 1) / 2);
+          const t = Math.min(1, Math.max(0, open * 1.7 - d * 0.5 - (r / rows) * 0.2));
+          const e = t * t * (3 - 2 * t);
+          const post = at.z < 0 ? -0.8 : 0.8;
+          dummy.position.set(0, at.y + Math.sin(e * Math.PI) * 0.12, at.z + (post - at.z) * e);
+          dummy.rotation.set(0, e * (w === 0 ? 1.4 : -1.4), 0);
+          dummy.scale.setScalar(Math.max(0.001, 1 - e * 0.94));
+          dummy.updateMatrix();
+          walls[h].blocks.setMatrixAt(i++, dummy.matrix);
+        }
+      }
+      walls[h].blocks.instanceMatrix.needsUpdate = true;
+    });
+  };
+  lay(0);
+  const glass: Glass = {
+    tint(half, side) {
+      walls[half].mat.color.setHex(PAL.lamp[side]);
+      walls[half].mat.emissive.setHex(PAL.lamp[side]);
+    },
+    set(left, right, open) {
+      walls.left.mat.emissiveIntensity = 0.12 + left * 0.85;
+      walls.right.mat.emissiveIntensity = 0.12 + right * 0.85;
+      walls.left.mat.opacity = 0.34 + left * 0.26;
+      walls.right.mat.opacity = 0.34 + right * 0.26;
+      lay(open);
+    },
+  };
+  glass.tint("left", "maker");
+  glass.tint("right", "taker");
+
   // The sign on the booth's front beam: the version both sides must lock,
   // or how the trade ended.
   const sign = new THREE.Group();
@@ -158,6 +231,7 @@ export function createBridge(groundAt: (x: number, z: number) => number, font: s
   let shown: string | null = null;
 
   return {
+    glass,
     group,
     arch,
     lamps,
@@ -172,6 +246,8 @@ export function createBridge(groundAt: (x: number, z: number) => number, font: s
       textMat.needsUpdate = true;
     },
     dispose() {
+      walls.left.blocks.dispose();
+      walls.right.blocks.dispose();
       textMat.map?.dispose();
       bin.dispose();
     },

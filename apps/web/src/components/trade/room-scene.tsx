@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import { cx } from "@/lib/cx";
 import { useBeats, useReducedMotion, type Beat } from "./beats";
-import type { Shot } from "./scene-steps";
+import type { Shot } from "./scene-show";
 import type { StageState } from "./stage";
 import { TradeStage, type Plate } from "./trade-stage";
 

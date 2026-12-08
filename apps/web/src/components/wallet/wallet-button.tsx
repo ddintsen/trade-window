@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { network } from "@/lib/chain/config";
 import { cx } from "@/lib/cx";
 import { shortAddress } from "@/lib/format";
@@ -9,9 +10,39 @@ import { Popover } from "@/components/ui/popover";
 import { CopyButton } from "@/components/ui/copy";
 import { toast } from "@/components/ui/toast";
 
+const TOUCH = "(pointer: coarse)";
+const watchTouch = (change: () => void) => {
+  const q = window.matchMedia(TOUCH);
+  q.addEventListener("change", change);
+  return () => q.removeEventListener("change", change);
+};
+
 export function WalletButton({ block = false }: { block?: boolean }) {
   const w = useWallet();
   const width = block ? "w-full" : "";
+  const touch = useSyncExternalStore(watchTouch, () => window.matchMedia(TOUCH).matches, () => false);
+
+  // Adena is a desktop browser extension: on a phone without it nothing can be
+  // signed, so say so where the action would be and hand the page on.
+  if (!w.installed && w.status !== "connected" && touch) {
+    return (
+      <div className={cx("flex flex-col gap-2", width)}>
+        <p className="text-[14px] text-muted">Signing needs Adena in a computer browser.</p>
+        <button
+          type="button"
+          className={buttonClass("secondary", "md", "min-h-11 w-full")}
+          onClick={() =>
+            navigator.clipboard.writeText(window.location.href).then(
+              () => toast("Link copied", { body: "Open it on a computer with Adena." }),
+              () => toast("The link was not copied", { tone: "error", body: window.location.href }),
+            )
+          }
+        >
+          Copy link for a computer
+        </button>
+      </div>
+    );
+  }
 
   if (!w.installed && w.status !== "connected") {
     return (

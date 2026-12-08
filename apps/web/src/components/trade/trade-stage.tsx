@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cx } from "@/lib/cx";
-import type { StageHandle, StageState } from "./stage";
+import type { CameraShot, StageHandle, StageState } from "./stage";
 
 export interface Plate {
   name: string;
   /** A word under the name, such as "Ready"; none most of the time. */
   note?: string;
+  /** What the gnome is saying, in a bubble over its name. */
+  says?: string;
   tone: "maker" | "taker" | "muted";
 }
 
@@ -57,6 +59,11 @@ export function TradeStage({
   overlay,
   onDrawn,
   onUnavailable,
+  shot = "band",
+  alwaysInset = false,
+  fence = false,
+  shade,
+  onHandle,
 }: {
   state: StageState;
   plates: { left: Plate; right: Plate };
@@ -70,6 +77,16 @@ export function TradeStage({
   overlay?: ReactNode;
   onDrawn?: () => void;
   onUnavailable?: () => void;
+  /** Where the camera stands; it glides when this changes. */
+  shot?: CameraShot;
+  /** Keep the covered edges on narrow screens too. */
+  alwaysInset?: boolean;
+  /** A whole screen with words over it. */
+  fence?: boolean;
+  /** Darkening for the page's words: over the scene, under the names. */
+  shade?: ReactNode;
+  /** The running scene, for a page that plays with it; null when it goes. */
+  onHandle?: (handle: StageHandle | null) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const leftPlate = useRef<HTMLDivElement>(null);
@@ -81,12 +98,23 @@ export function TradeStage({
   const [drawn, setDrawn] = useState(false);
   const [failed, setFailed] = useState(false);
   const key = JSON.stringify(state);
+  const shotRef = useRef(shot);
+  const given = useRef(onHandle);
   const unavailable = useRef(onUnavailable);
   const drawnNote = useRef(onDrawn);
   useEffect(() => {
     unavailable.current = onUnavailable;
     drawnNote.current = onDrawn;
   }, [onUnavailable, onDrawn]);
+
+  useEffect(() => {
+    given.current = onHandle;
+  }, [onHandle]);
+
+  useEffect(() => {
+    shotRef.current = shot;
+    handle.current?.shot(shot);
+  }, [shot]);
 
   useEffect(() => {
     const [top, bottom, left, right] = overlapKey.split(":").map(Number);
@@ -115,13 +143,16 @@ export function TradeStage({
         handle.current = mountStage(el, {
           reducedMotion,
           plates: { left: leftPlate.current, right: rightPlate.current },
-          insets: () => (wide.matches ? overlapRef.current : { top: 0, bottom: 0, left: 0, right: 0 }),
+          shot: shotRef.current,
+          fence,
+          insets: () => (alwaysInset || wide.matches ? overlapRef.current : { top: 0, bottom: 0, left: 0, right: 0 }),
           onFirstFrame: () => {
             setDrawn(true);
             drawnNote.current?.();
           },
         });
         handle.current.update(latest.current);
+        given.current?.(handle.current);
       })
       .catch(() => {
         if (cancelled) return;
@@ -130,10 +161,11 @@ export function TradeStage({
       });
     return () => {
       cancelled = true;
+      given.current?.(null);
       handle.current?.dispose();
       handle.current = null;
     };
-  }, []);
+  }, [alwaysInset, fence]);
 
   if (failed) return null;
 
@@ -145,6 +177,7 @@ export function TradeStage({
         aria-hidden
         className={cx("absolute inset-0 transition-opacity duration-1000 ease-[var(--ease-out-soft)]", drawn ? "opacity-100" : "opacity-0")}
       />
+      {shade}
       {(["left", "right"] as const).map((h) => {
         const p = plates[h];
         return (
@@ -155,6 +188,13 @@ export function TradeStage({
             className="text-shadow-scene pointer-events-none invisible absolute left-0 top-0 flex flex-col items-center whitespace-nowrap pb-2 text-center"
           >
             <span className={cx("font-pixel text-[22px] sm:text-[28px]", nameTone[p.tone])}>{p.name}</span>
+            {p.says && (
+              <span key={p.says} data-says className="says absolute bottom-full mb-2 flex w-max flex-col items-center [text-shadow:none]">
+                <span className="notch max-w-[11rem] whitespace-normal bg-flint px-3 py-2 text-[14px] font-semibold leading-snug text-ground sm:max-w-[16rem] sm:px-4 sm:text-[17px]">{p.says}</span>
+                <span className="h-1.5 w-3 bg-flint" />
+                <span className="h-1.5 w-1.5 bg-flint" />
+              </span>
+            )}
             {p.note && <span className={cx("mt-1 text-[12px] leading-tight sm:text-[13px]", noteTone[p.tone])}>{p.note}</span>}
           </div>
         );

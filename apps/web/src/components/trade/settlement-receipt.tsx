@@ -52,14 +52,7 @@ export function SettlementReceiptPanel({ room, tokens, nameOf, className }: {
     <section aria-label="Settlement" className={className}>
       <div className="flex flex-col gap-3">
         <p className="text-[15px]">
-          {receipt ? (
-            <>
-              Settled in block <span className="tabular">{receipt.height.toLocaleString("en-US")}</span>
-              {receipt.time ? <>, {when(receipt.time)}</> : null}.
-            </>
-          ) : (
-            <>Settled on chain in one transaction, on revision {room.version}.</>
-          )}
+          Settled on chain in one transaction{receipt?.time ? <>, {when(receipt.time)}</> : null}.
         </p>
         <ul className="flex flex-col gap-1 text-[15px]">
           {line("taker", room.maker.assets)}

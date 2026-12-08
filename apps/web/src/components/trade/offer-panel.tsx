@@ -148,7 +148,8 @@ export function OfferPanel({
             {action}
           </div>
         </div>
-        {address && (
+        {/* Your own address says nothing new; the other side's is how you check who you trade with. */}
+        {address && !mine && (
           <div className="flex min-w-0 items-center gap-1 text-sm text-muted">
             <Address value={address} />
             <CopyButton text={address} className="py-0.5" />

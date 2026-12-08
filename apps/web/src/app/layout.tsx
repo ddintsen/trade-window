@@ -4,6 +4,7 @@ import "./globals.css";
 import { Footer } from "@/components/site/footer";
 import { Backdrop } from "@/components/site/backdrop";
 import { Header } from "@/components/site/header";
+import { TabBar } from "@/components/site/tab-bar";
 import { Toaster } from "@/components/ui/toast";
 import { EntryStrip } from "@/components/site/entry-strip";
 
@@ -29,26 +30,62 @@ const mono = JetBrains_Mono({
 });
 
 const description =
-  "Two-party trade rooms on Gno.land. Both sides put in GNOT, tokens or NFTs, get ready on exactly the same contents, and the second ready mark swaps everything in one transaction.";
+  "A trade room for two on Gno.land: swap GNOT, tokens and NFTs without sending first. Change one item and every approval resets; the second matching approval swaps it all in one transaction.";
+const headline = "Trade Window: both or nothing, a trade room for two on Gno.land";
+
+// The same facts for search engines and AI readers; nothing of it shows on screen.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://tradewindow.xyz/#app",
+      "name": "Trade Window",
+      "url": "https://tradewindow.xyz/",
+      "description": "A trade room for two on Gno.land: swap GNOT, tokens and NFTs without sending first. Change one item and every approval resets; the second matching approval swaps it all in one transaction.",
+      "applicationCategory": "BlockchainApplication",
+      "operatingSystem": "Web",
+      "isAccessibleForFree": true,
+      "sameAs": [
+        "https://dorahacks.io/build/52030"
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "Trade Window source",
+      "codeRepository": "https://github.com/ddintsen/trade-window",
+      "programmingLanguage": [
+        "Gno",
+        "TypeScript"
+      ],
+      "runtimePlatform": "Gno.land Onyx testnet (onyx-1)",
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "targetProduct": {
+        "@id": "https://tradewindow.xyz/#app"
+      }
+    }
+  ]
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://tradewindow.xyz"),
-  title: { default: "Trade Window", template: "%s, Trade Window" },
+  title: { default: headline, template: "%s, Trade Window" },
   description,
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Trade Window",
+    title: headline,
     description,
     url: "https://tradewindow.xyz",
     siteName: "Trade Window",
     type: "website",
   },
-  twitter: { card: "summary_large_image", title: "Trade Window", description },
+  twitter: { card: "summary_large_image", title: headline, description },
 };
 
 export const viewport: Viewport = {
   themeColor: "#0b0e0d",
   colorScheme: "dark",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -64,11 +101,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Backdrop />
         <EntryStrip />
         <Header />
-        <main id="main" className="flex-1">
+        <main id="main" className="flex-1 pb-[var(--tabs)]">
           {children}
         </main>
-        <Footer />
+        {/* Phones and upright tablets get the app's tab bar instead of a website footer. */}
+        <div className="max-lg:hidden">
+          <Footer />
+        </div>
+        <TabBar />
         <Toaster />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>
   );

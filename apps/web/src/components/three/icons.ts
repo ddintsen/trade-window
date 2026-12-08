@@ -38,7 +38,7 @@ function open(): Studio {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const parts = createItemParts(pageFont());
   const scene = new THREE.Scene();
   scene.environment = nightEnvironment(renderer);

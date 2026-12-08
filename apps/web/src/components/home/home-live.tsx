@@ -44,6 +44,21 @@ function Listings() {
   const now = useNow();
   const list = usePolled("home:board", (signal) => boardApi.open("", 0, 4, signal), 60_000);
   const items = list.data?.listings ?? [];
+  if (list.data && items.length === 0) {
+    return (
+      <section aria-labelledby="board-now" className="flex flex-col items-start gap-5 notch notch-lg slab bg-surface p-6 sm:p-8 md:flex-row md:items-center md:justify-between lg:p-10">
+        <div className="flex max-w-xl flex-col gap-3">
+          <h2 id="board-now" className="font-pixel text-[2.5rem]">
+            On the board now
+          </h2>
+          <p className="text-[17px] text-muted">People post what they give and what they want. Nobody has posted yet.</p>
+        </div>
+        <LinkButton href="/board" variant="secondary" className="shrink-0">
+          See the board
+        </LinkButton>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby="board-now" className="grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
       <div className="flex flex-col items-start gap-4">
@@ -55,34 +70,30 @@ function Listings() {
           See the board
         </LinkButton>
       </div>
-      {list.data && items.length === 0 ? (
-        <p className="self-center text-[17px] text-muted">Nobody has posted yet.</p>
-      ) : (
-        <ul className="flex flex-col gap-0.5 overflow-hidden notch notch-lg slab">
-          {items.map((l) => (
-            <li key={l.id}>
-              <Link
-                href={`/trade?with=${encodeURIComponent(l.owner)}`}
-                className="grid gap-x-6 gap-y-1 bg-surface px-5 py-4 transition-colors hover:bg-control sm:grid-cols-[6.5rem_minmax(0,1fr)_minmax(0,1fr)]"
-              >
-                <span className="font-medium">{SIDE[l.side]}</span>
-                <span className="min-w-0 break-words text-[15px]">
-                  <span className="text-muted">Gives </span>
-                  {l.give}
-                </span>
-                <span className="min-w-0 break-words text-[15px]">
-                  <span className="text-muted">Wants </span>
-                  {l.want}
-                </span>
-                <span className="text-sm text-muted sm:col-start-2 sm:col-end-4">
-                  <Address value={l.owner} />, {ago(l.createdAt, now)}
-                </span>
-              </Link>
-            </li>
-          ))}
-          {!list.data && <li className="bg-surface px-5 py-4 text-[15px] text-muted">Reading the board…</li>}
-        </ul>
-      )}
+      <ul className="flex flex-col gap-0.5 overflow-hidden notch notch-lg slab">
+        {items.map((l) => (
+          <li key={l.id}>
+            <Link
+              href={`/trade?with=${encodeURIComponent(l.owner)}`}
+              className="grid gap-x-6 gap-y-1 bg-surface px-5 py-4 transition-colors hover:bg-control sm:grid-cols-[6.5rem_minmax(0,1fr)_minmax(0,1fr)]"
+            >
+              <span className="font-medium">{SIDE[l.side]}</span>
+              <span className="min-w-0 break-words text-[15px]">
+                <span className="text-muted">Gives </span>
+                {l.give}
+              </span>
+              <span className="min-w-0 break-words text-[15px]">
+                <span className="text-muted">Wants </span>
+                {l.want}
+              </span>
+              <span className="text-sm text-muted sm:col-start-2 sm:col-end-4">
+                <Address value={l.owner} />, {ago(l.createdAt, now)}
+              </span>
+            </Link>
+          </li>
+        ))}
+        {!list.data && <li className="bg-surface px-5 py-4 text-[15px] text-muted">Reading the board…</li>}
+      </ul>
     </section>
   );
 }

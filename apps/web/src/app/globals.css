@@ -61,7 +61,7 @@
   :focus-visible {
     outline: 2px solid var(--color-flint);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 0;
   }
 
   h1,
@@ -108,6 +108,60 @@
   }
 
   /* Soft edges for the home scene, so the clearing fades into the page. */
+  /* The home scene run edge to edge: only a soft edge at the sides, and a long
+     fade at the foot where the headline stands. */
+  .footer-word {
+    color: transparent;
+    background: linear-gradient(90deg, var(--color-maker) 4%, var(--color-ink) 38%, var(--color-ink) 62%, var(--color-taker) 96%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  /* The start page's trade: shade for the words above and the bar below, so the
+     forest stays itself in the middle. */
+  .hero-scrim-top {
+    height: 40%;
+    background: linear-gradient(180deg, var(--color-ground) 4%, color-mix(in srgb, var(--color-ground) 72%, transparent) 46%, transparent);
+  }
+  @media (min-width: 1024px) {
+    .hero-scrim-top {
+      height: 50%;
+    }
+  }
+  .hero-scrim-bottom {
+    height: 24%;
+    background: linear-gradient(0deg, var(--color-ground) 6%, color-mix(in srgb, var(--color-ground) 55%, transparent) 50%, transparent);
+  }
+  /* Your Ready: an amber key that fills while it is held. */
+  .hold-key {
+    --hold: 0;
+    color: var(--color-ground);
+    background: linear-gradient(90deg, #ffd9a0 calc(var(--hold) * 100%), var(--color-maker) calc(var(--hold) * 100%));
+    cursor: pointer;
+    -webkit-touch-callout: none;
+  }
+  .hold-key:disabled {
+    background: var(--color-maker-lit);
+    color: var(--color-maker);
+    cursor: default;
+  }
+  /* The headline answers the trade: "Both" takes the two tints when they cross,
+     "nothing" lights when you let go early. */
+  .hero-word-both,
+  .hero-word-nothing {
+    transition: color 400ms var(--ease-out-soft);
+  }
+  .hero-trade[data-phase="traded"] .hero-word-both {
+    color: transparent;
+    background: linear-gradient(90deg, var(--color-maker) 20%, var(--color-taker) 80%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .hero-trade[data-phase="dropped"] .hero-word-nothing,
+  .hero-trade[data-phase="cleared"] .hero-word-nothing {
+    color: var(--color-maker);
+  }
+
+
   .scene-mask {
     -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 16%, #000 86%, transparent 100%),
       linear-gradient(to bottom, transparent 0%, #000 12%, #000 78%, transparent 100%);
@@ -149,13 +203,58 @@
     mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 90%, transparent 100%);
   }
 
-  /* The same on wide screens only: on narrow ones the walkthrough's scene is a
-     band the steps pass under, so it stays solid and its foot darkens into
-     the page instead. */
+  /* Room kept under a page for the phone's tab bar. */
+  :root {
+    --tabs: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
   @media (min-width: 1024px) {
-    .scene-fade-wide {
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 90%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 90%, transparent 100%);
+    :root {
+      --tabs: 0px;
+    }
+  }
+  /* The walkthrough's picker: the chapter being played fills its key. */
+  .show-fill {
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+    background: color-mix(in srgb, var(--color-maker) 30%, transparent);
+    animation: show-fill linear both;
+  }
+  /* The words that name each moment land like a stamp. */
+  .stamp {
+    animation: stamp 320ms var(--ease-out-soft) both;
+  }
+  .says {
+    animation: says 240ms var(--ease-out-soft) both;
+  }
+  @keyframes show-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.14);
+    }
+  }
+  @keyframes says {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stamp,
+    .says {
+      animation: none;
+    }
+    .show-fill {
+      animation: none;
+      transform: none;
     }
   }
 

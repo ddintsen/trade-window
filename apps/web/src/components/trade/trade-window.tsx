@@ -906,7 +906,7 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
       )}
 
       {dock && (
-        <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 bg-surface px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">{dock}</div>
+        <div className="fixed inset-x-0 bottom-[var(--tabs)] z-20 flex items-center justify-between gap-3 bg-surface px-4 py-3 lg:hidden">{dock}</div>
       )}
 
       {seat && other && confirm && (

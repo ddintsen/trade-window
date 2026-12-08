@@ -6,8 +6,8 @@ import { gnowebUrl, network, realms, REPO_URL } from "@/lib/chain/config";
 export function Footer() {
   return (
     <footer className="mt-24 bg-surface">
-      <div className="shell grid gap-10 py-12 md:grid-cols-[1.2fr_1fr_1fr_1fr]">
-        <div className="flex flex-col gap-3">
+      <div className="shell grid grid-cols-2 gap-x-6 gap-y-8 py-12 md:grid-cols-[1.2fr_1fr_1fr_1fr] md:gap-10">
+        <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
           <Mark className="h-6 w-auto self-start" />
           <p className="max-w-xs text-sm text-muted">
             Two-party trade rooms on Gno.land. Nothing moves until both sides are ready on the same contents.
@@ -42,6 +42,10 @@ export function Footer() {
           <a className="py-0.5 hover:text-ink" href={ENTRY_URL} target="_blank" rel="noreferrer">Gnome Tavern entry on DoraHacks</a>
           <p className="text-muted">{network.name}, chain id {network.chainId}</p>
         </div>
+      </div>
+      {/* The name, the width of the page, in the two traders' glass. */}
+      <div aria-hidden className="shell @container pb-6 pt-2">
+        <p className="footer-word font-pixel -ml-[0.03em] whitespace-nowrap text-[length:19.6cqi] leading-[0.86]!">Trade Window</p>
       </div>
     </footer>
   );
