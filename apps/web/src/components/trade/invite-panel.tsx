@@ -3,6 +3,7 @@
 import { network } from "@/lib/chain/config";
 import { shortAddress } from "@/lib/format";
 import { invite } from "@/lib/invite";
+import { asset } from "@/lib/site";
 import { buttonClass } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy";
 
@@ -13,7 +14,7 @@ import { CopyButton } from "@/components/ui/copy";
  */
 export function InvitePanel({ roomId, path, invited, expiresAt }: { roomId: number; path: string; invited: string; expiresAt: number }) {
   // The page renders only in the browser, once the room has loaded.
-  const url = typeof window === "undefined" ? "" : `${window.location.origin}${path}`;
+  const url = typeof window === "undefined" ? "" : `${window.location.origin}${asset(path)}`;
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
   if (!url) return null;
   const message = invite({ roomId, url, invited, expiresAt, network: network.name });

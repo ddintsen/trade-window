@@ -7,6 +7,7 @@ import { Header } from "@/components/site/header";
 import { TabBar } from "@/components/site/tab-bar";
 import { Toaster } from "@/components/ui/toast";
 import { EntryStrip } from "@/components/site/entry-strip";
+import { SITE_URL, STATIC_SITE } from "@/lib/site";
 
 const sans = Instrument_Sans({
   subsets: ["latin"],
@@ -68,14 +69,14 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://tradewindow.xyz"),
+  metadataBase: new URL(SITE_URL),
   title: { default: headline, template: "%s, Trade Window" },
   description,
   alternates: { canonical: "/" },
   openGraph: {
     title: headline,
     description,
-    url: "https://tradewindow.xyz",
+    url: SITE_URL,
     siteName: "Trade Window",
     type: "website",
   },
@@ -91,6 +92,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable} ${pixel.variable}`}>
+      {STATIC_SITE && (
+        <head>
+          <meta httpEquiv="Content-Security-Policy" content={process.env.SITE_CSP} />
+          <meta name="referrer" content="strict-origin-when-cross-origin" />
+          <script dangerouslySetInnerHTML={{ __html: "if(self!==top)document.documentElement.style.display='none'" }} />
+        </head>
+      )}
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
@@ -110,7 +118,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </div>
         <TabBar />
         <Toaster />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replaceAll("https://tradewindow.xyz", SITE_URL) }} />
       </body>
     </html>
   );

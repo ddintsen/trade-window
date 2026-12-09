@@ -12,7 +12,7 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 - [gno.land/r/nym-tradewindow001/rooms](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms)
 - [gno.land/r/nym-tradewindow001/board](https://onyx.testnets.gno.land/r/nym-tradewindow001/board)
 - [Repository](https://github.com/ddintsen/trade-window)
-- [66-second walkthrough (recorded before the current design)](https://dintsen.agency/assets/videos/trade-window/walkthrough.mp4)
+- [66-second walkthrough (recorded before the current design)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4)
 - [Entry on DoraHacks](https://dorahacks.io/build/52030)
 - [The same page for people](https://tradewindow.xyz/entry.html)
 
@@ -27,7 +27,7 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 - Technical quality: Approval bound to a version, settlement in one transaction, and until then deposits can only go back to their owners. 53 realm tests pass, 10 of them attacks. [Source on gno.land](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms$source&file=rooms.gno), [security review](https://github.com/ddintsen/trade-window/blob/hackathon/gnome-tavern-2026/docs/SECURITY-REVIEW.md), [CI](https://github.com/ddintsen/trade-window/actions/workflows/tests.yml)
 - User appeal: A trade screen that reads at a glance; share a link and the other person takes the seat. [Practice](https://tradewindow.xyz/practice), [how it works](https://tradewindow.xyz/how)
 - Creativity: The game trade window rebuilt as a contract: approvals expire when the contents change. [Room 1](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) shows one approval expiring
-- Docs and demo: A one-minute verification path, every function and its refusals, a walkthrough. [README](https://github.com/ddintsen/trade-window#readme), [walkthrough](https://dintsen.agency/assets/videos/trade-window/walkthrough.mp4), [all seven receipts](https://github.com/ddintsen/trade-window/blob/hackathon/gnome-tavern-2026/docs/ONYX-EVIDENCE.md)
+- Docs and demo: A one-minute verification path, every function and its refusals, a walkthrough. [README](https://github.com/ddintsen/trade-window#readme), [walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4), [all seven receipts](https://github.com/ddintsen/trade-window/blob/hackathon/gnome-tavern-2026/docs/ONYX-EVIDENCE.md)
 
 ## What is different
 

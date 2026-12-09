@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { asset } from "@/lib/site";
 import { PaneDiagram, type DiagramState } from "@/components/brand/pane-diagram";
 import { cx } from "@/lib/cx";
 import { useBeats, useReducedMotion, type Beat } from "./beats";
@@ -136,7 +137,7 @@ export function SceneShow({
         first ? "h-[max(30rem,calc(100svh-5.5rem-var(--tabs)))] lg:h-[max(34rem,calc(100dvh-6.1rem))]" : "h-[max(36rem,calc(100svh-4rem))] lg:h-[max(38rem,calc(100dvh-4rem))]",
       )}
     >
-      <div aria-hidden className="absolute inset-0 bg-[url(/scenes/forest-night.webp)] bg-cover bg-center opacity-60" />
+      <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-60" style={{ backgroundImage: `url(${asset("/scenes/forest-night.webp")})` }} />
       {near && !flat && (
         <TradeStage
           state={moment.stage}

@@ -18,7 +18,9 @@ const indexer = (process.env.NEXT_PUBLIC_GNO_CHAIN_ID || "onyx-1") === "onyx-1" 
 const api = origin(process.env.NEXT_PUBLIC_API_URL);
 const ws = origin(process.env.NEXT_PUBLIC_WS_URL?.replace(/^http/, "ws"));
 const dev = process.env.NODE_ENV !== "production";
-const csp = [
+// A folder of files for a host without a server (scripts/pages.mjs).
+const staticSite = process.env.NEXT_PUBLIC_STATIC === "1";
+const policy = [
   "default-src 'self'",
   // Next's own hydration scripts are inline; nothing loads from elsewhere.
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
@@ -31,9 +33,10 @@ const csp = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-].join("; ");
+];
+const csp = policy.join("; ");
 
-const nextConfig: NextConfig = {
+const server: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     return [
@@ -63,4 +66,15 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// A static host sends none of the headers above, so the same policy goes into
+// the page itself (src/app/layout.tsx). A page cannot forbid framing that way;
+// the layout hides itself inside a frame instead.
+const files: NextConfig = {
+  output: "export",
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
+  trailingSlash: true,
+  images: { unoptimized: true },
+  env: { SITE_CSP: policy.filter((p) => !p.startsWith("frame-ancestors")).join("; ") },
+};
+
+export default staticSite ? files : server;
