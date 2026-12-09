@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0E0D">
+<title>Trade Window: what it is and how to check it</title>
+<meta name="description" content="A trade room for two on Gno.land: swap GNOT, tokens and NFTs without sending first. Change one item and every approval resets; the second matching approval swaps it all in one transaction.">
+<link rel="canonical" href="https://tradewindow.xyz/entry.html">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Trade Window">
+<meta property="og:title" content="Trade Window: both or nothing, a trade room for two on Gno.land">
+<meta property="og:description" content="A trade room for two on Gno.land: swap GNOT, tokens and NFTs without sending first. Change one item and every approval resets; the second matching approval swaps it all in one transaction.">
+<meta property="og:url" content="https://tradewindow.xyz/entry.html">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0B0E0D;color:#E8EEEB;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:52rem;margin:0 auto;padding:48px 20px 96px}
+h1{font-size:clamp(2rem,6vw,3.25rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 24px;text-wrap:balance}
+h2{font-size:1.35rem;line-height:1.3;margin:56px 0 16px}
+p,li{max-width:44rem}
+li{margin:0 0 10px;overflow-wrap:anywhere}
+a{color:#74D3DA;text-underline-offset:.18em}
+.back{display:inline-block;margin:0 0 40px}
+.dim{color:#9AA6A1}
+table{width:100%;border-collapse:separate;border-spacing:0 8px;text-align:left}
+th,td{vertical-align:top;padding:16px;background:#121715}
+th{width:10rem;font-weight:600}
+tr>:first-child{border-radius:12px 0 0 12px}
+tr>:last-child{border-radius:0 12px 12px 0}
+td{overflow-wrap:anywhere}
+td:last-child{width:36%}
+@media (max-width:640px){
+table,tbody,tr,th,td{display:block;width:auto}
+tr{background:#121715;border-radius:12px;padding:8px 0;margin:0 0 12px}
+th,td{background:none;padding:6px 16px}
+td:last-child{width:auto}
+}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">Back to Trade Window</a>
+  <article>
+    <h1>Both or nothing.</h1>
+    <p>Trade Window is a trade room for two on Gno.land, for swapping things that have no order book (GNOT, GRC20 tokens, NFTs, whole bundles) with someone you do not have to trust. A Gno realm holds both sides. You approve exactly what is on the table, and the second matching approval moves everything in one transaction. Change one item and every approval resets.</p>
+
+    <h2>Try it in 60 seconds</h2>
+    <ol>
+      <li>Open a <a href="https://tradewindow.xyz/practice">practice room</a> against the scripted gnome trader. No wallet, play balances, the same rules.</li>
+      <li>Put something in, look at their items and press I am ready. The trader changes the offer on you: your ready mark clears, because the room has a new version.</li>
+      <li>See it on chain: <a href="https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1">Room 1 on gno.land</a> reads settled, version 4, and its <a href="https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6">settlement receipt</a> is in block 1,435,335.</li>
+    </ol>
+
+    <h2>Where the evidence is</h2>
+    <table>
+      <tbody>
+        <tr><th scope="row">Technical quality</th><td>Approval bound to a version, settlement in one transaction, and until then deposits can only go back to their owners.</td><td>53 realm tests pass, 10 of them attacks. <a href="https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms$source&amp;file=rooms.gno">Source on gno.land</a>, <a href="https://github.com/ddintsen/trade-window/blob/hackathon/gnome-tavern-2026/docs/SECURITY-REVIEW.md">security review</a>, <a href="https://github.com/ddintsen/trade-window/actions/workflows/tests.yml">CI</a></td></tr>
+        <tr><th scope="row">User appeal</th><td>A trade screen that reads at a glance; share a link and the other person takes the seat.</td><td><a href="https://tradewindow.xyz/practice">Practice</a>, <a href="https://tradewindow.xyz/how">how it works</a></td></tr>
+        <tr><th scope="row">Creativity</th><td>The game trade window rebuilt as a contract: approvals expire when the contents change.</td><td><a href="https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1">Room 1</a> shows one approval expiring</td></tr>
+        <tr><th scope="row">Docs and demo</th><td>A one-minute verification path, every function and its refusals, a walkthrough.</td><td><a href="https://github.com/ddintsen/trade-window#readme">README</a>, <a href="https://tradewindow.xyz/media/trade-window-walkthrough.mp4">walkthrough</a>, <a href="https://github.com/ddintsen/trade-window/blob/hackathon/gnome-tavern-2026/docs/ONYX-EVIDENCE.md">all seven receipts</a></td></tr>
+      </tbody>
+    </table>
+
+    <h2>What is different here</h2>
+    <ul>
+      <li>Every deposit, withdrawal or join raises the room's version, so a last-second swap cannot ride on an old signature.</li>
+      <li>A maker can name a price: whoever sends exactly what it asks completes the trade in a single transaction.</li>
+      <li>Ordinary rooms accept only verified contract paths and the window flags look-alike tokens.</li>
+      <li>The admin can pause, set the fee for rooms opened later (0.5% today, capped at 1%) and verify assets. It cannot move a deposit.</li>
+    </ul>
+
+    <h2>Honest limits</h2>
+    <ul>
+      <li>Testnet only and early: one settled two-party trade on Onyx, made by two test wallets in seven transactions. No outside users yet; the board has no listings.</li>
+      <li>NFT settlement is covered by realm tests and has no Onyx receipt yet.</li>
+      <li>One counterparty per room, up to eight assets per side.</li>
+      <li>No independent audit.</li>
+      <li>Began as a June 2026 prototype by the same author, which is why the repository shows as a fork.</li>
+    </ul>
+
+    <h2>Links</h2>
+    <ul>
+      <li><a href="https://tradewindow.xyz/">Live app</a></li>
+      <li><a href="https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms">gno.land/r/nym-tradewindow001/rooms</a></li>
+      <li><a href="https://onyx.testnets.gno.land/r/nym-tradewindow001/board">gno.land/r/nym-tradewindow001/board</a></li>
+      <li><a href="https://github.com/ddintsen/trade-window">Repository</a></li>
+      <li><a href="https://tradewindow.xyz/media/trade-window-walkthrough.mp4">66-second walkthrough (recorded before the current design)</a></li>
+      <li><a href="https://dorahacks.io/build/52030">Entry on DoraHacks</a></li>
+    </ul>
+    <p class="dim">Gnome Tavern hackathon entry, built on Gno.land. Facts checked on <time datetime="2026-12-08">8 December 2026</time>. A plain-text copy of this page is at <a href="/llms.txt">/llms.txt</a>.</p>
+  </article>
+</main>
+</body>
+</html>

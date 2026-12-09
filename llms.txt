@@ -1,0 +1,45 @@
+# Trade Window
+
+> A trade room for two on Gno.land: swap GNOT, tokens and NFTs without sending first. Change one item and every approval resets; the second matching approval swaps it all in one transaction.
+
+Trade Window is a trade room for two on Gno.land, for swapping things that have no order book (GNOT, GRC20 tokens, NFTs, whole bundles) with someone you do not have to trust. A Gno realm holds both sides. You approve exactly what is on the table, and the second matching approval moves everything in one transaction. Change one item and every approval resets.
+
+Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1). Facts checked on 8 December 2026.
+
+## Links
+
+- [Live app](https://tradewindow.xyz/)
+- [gno.land/r/nym-tradewindow001/rooms](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms)
+- [gno.land/r/nym-tradewindow001/board](https://onyx.testnets.gno.land/r/nym-tradewindow001/board)
+- [Repository](https://github.com/ddintsen/trade-window)
+- [66-second walkthrough (recorded before the current design)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4)
+- [Entry on DoraHacks](https://dorahacks.io/build/52030)
+- [The same page for people](https://tradewindow.xyz/entry.html)
+
+## Try it in 60 seconds
+
+1. Open a [practice room](https://tradewindow.xyz/practice) against the scripted gnome trader. No wallet, play balances, the same rules.
+2. Put something in, look at their items and press I am ready. The trader changes the offer on you: your ready mark clears, because the room has a new version.
+3. See it on chain: [Room 1 on gno.land](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) reads settled, version 4, and its [settlement receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6) is in block 1,435,335.
+
+## Where the evidence is
+
+- Technical quality: Approval bound to a version, settlement in one transaction, and until then deposits can only go back to their owners. 53 realm tests pass, 10 of them attacks. [Source on gno.land](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms$source&file=rooms.gno), [security review](https://github.com/ddintsen/trade-window/blob/hackathon/gnome-tavern-2026/docs/SECURITY-REVIEW.md), [CI](https://github.com/ddintsen/trade-window/actions/workflows/tests.yml)
+- User appeal: A trade screen that reads at a glance; share a link and the other person takes the seat. [Practice](https://tradewindow.xyz/practice), [how it works](https://tradewindow.xyz/how)
+- Creativity: The game trade window rebuilt as a contract: approvals expire when the contents change. [Room 1](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) shows one approval expiring
+- Docs and demo: A one-minute verification path, every function and its refusals, a walkthrough. [README](https://github.com/ddintsen/trade-window#readme), [walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4), [all seven receipts](https://github.com/ddintsen/trade-window/blob/hackathon/gnome-tavern-2026/docs/ONYX-EVIDENCE.md)
+
+## What is different
+
+- Every deposit, withdrawal or join raises the room's version, so a last-second swap cannot ride on an old signature.
+- A maker can name a price: whoever sends exactly what it asks completes the trade in a single transaction.
+- Ordinary rooms accept only verified contract paths and the window flags look-alike tokens.
+- The admin can pause, set the fee for rooms opened later (0.5% today, capped at 1%) and verify assets. It cannot move a deposit.
+
+## Honest limits
+
+- Testnet only and early: one settled two-party trade on Onyx, made by two test wallets in seven transactions. No outside users yet; the board has no listings.
+- NFT settlement is covered by realm tests and has no Onyx receipt yet.
+- One counterparty per room, up to eight assets per side.
+- No independent audit.
+- Began as a June 2026 prototype by the same author, which is why the repository shows as a fork.
