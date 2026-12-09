@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { VenueKind } from "@/lib/venue/types";
+import { STATIC_SITE } from "@/lib/site";
 import { WalletError } from "@/lib/wallet/adena";
 import { ChatError, fetchMessages, forgetSession, savedSession, sendMessage, signIn, type ChatSession } from "./client";
 import { practiceMessages, practiceMessagesOnServer, sayInPractice, subscribePracticeChat } from "./practice";
@@ -24,6 +25,16 @@ export interface TradeChat {
 }
 
 const NONE: ChatMessage[] = [];
+
+// A static copy of the site has no chat routes, so it never asks for them.
+const NO_CHAT: TradeChat = {
+  phase: "off",
+  messages: NONE,
+  error: "Chat is not switched on for this site yet.",
+  signingIn: false,
+  signIn: async () => {},
+  send: async () => false,
+};
 
 function practiceChat(room: number, open: boolean, messages: ChatMessage[]): TradeChat {
   return {
@@ -81,7 +92,7 @@ export function useTradeChat(kind: VenueKind, room: number, me: string | null, o
 
   // Read the room's messages: once for a closed trade, every few seconds while it is open and the page is in view.
   useEffect(() => {
-    if (practice || !session || off) return;
+    if (practice || STATIC_SITE || !session || off) return;
     let stop = false;
     let after = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -150,6 +161,8 @@ export function useTradeChat(kind: VenueKind, room: number, me: string | null, o
     },
     [session, room, key, handle],
   );
+
+  if (STATIC_SITE && !practice) return NO_CHAT;
 
   if (practice) return practiceChat(room, open, local);
   return {

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { cx } from "@/lib/cx";
+import { useSitePath } from "@/lib/site-path";
 
 // On phones and upright tablets the site is an app: four places, always in
 // thumb reach. Wide screens keep the header's links.
@@ -15,7 +15,7 @@ const TABS = [
 ];
 
 export function TabBar() {
-  const path = usePathname() ?? "/";
+  const path = useSitePath();
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       <ul className="mx-auto grid h-16 max-w-[40rem] grid-cols-4">

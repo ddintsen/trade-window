@@ -4,6 +4,7 @@ import { Fold } from "@/components/how/fold";
 import { HowShows } from "@/components/how/how-shows";
 import { VerifiedAssets } from "@/components/site/verified-assets";
 import { LinkButton } from "@/components/ui/button";
+import { asset } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -95,7 +96,7 @@ export default function HowPage() {
           </LinkButton>
         </div>
 
-        <a href="/entry.html" className="mt-4 inline-flex min-h-11 items-center text-[15px] text-muted underline underline-offset-4 hover:text-ink">
+        <a href={asset("/entry.html")} className="mt-4 inline-flex min-h-11 items-center text-[15px] text-muted underline underline-offset-4 hover:text-ink">
           How to check it
         </a>
       </div>

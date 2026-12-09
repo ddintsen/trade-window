@@ -3,6 +3,7 @@
 // so the same token shows the same face on every network. A token that is
 // not on the list has no logo: it shows its symbol and nothing borrowed.
 
+import { asset } from "@/lib/site";
 import { nftParts } from "./assets";
 import type { AssetKind } from "./types";
 
@@ -38,6 +39,11 @@ const KEYS: Record<string, string> = {
 };
 
 export function tokenLogo(kind: AssetKind, denom: string): string | null {
+  const path = logoPath(kind, denom);
+  return path && asset(path);
+}
+
+function logoPath(kind: AssetKind, denom: string): string | null {
   if (kind === "coin") return COINS[denom] ?? null;
   if (KEYS[denom]) return KEYS[denom];
   const dot = denom.lastIndexOf(".");
@@ -55,7 +61,8 @@ const COLLECTIONS: Record<string, string> = {
 };
 
 export function nftPicture(denom: string): string | null {
-  return COLLECTIONS[nftParts(denom).collection] ?? null;
+  const path = COLLECTIONS[nftParts(denom).collection];
+  return path ? asset(path) : null;
 }
 
 /** The picture an item wears: a token's logo, or an NFT's picture. */

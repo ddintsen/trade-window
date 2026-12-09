@@ -25,7 +25,7 @@ async function openSheet(page: Page) {
 async function openTrade(page: Page) {
   await openSheet(page);
   await page.getByRole("button", { name: "Open practice room" }).click();
-  await expect(page).toHaveURL(/\/practice\/\d+$/);
+  await expect(page).toHaveURL(/\/practice\/\d+\/?$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Room");
 }
 
@@ -77,7 +77,7 @@ test("a practice trade completes on the version both sides got ready on", async 
   await expect(ready.getByText("25", { exact: true })).toBeVisible();
   await expect(ready.getByText("Lanterns #7", { exact: true })).toBeVisible();
   await ready.getByRole("button", { name: "I am ready" }).click();
-  await expect(page.getByText(/^Ready on revision \d+$/).first()).toBeVisible();
+  await expect(page.getByText(/^Ready on revision \d+\/?$/).first()).toBeVisible();
 
   // The partner adds 5 more: the ready mark clears and the change is marked.
   await expect(page.getByText(/They changed their offer, so your ready mark was cleared/)).toBeVisible();
@@ -184,7 +184,7 @@ test("two items go in with one confirmation", async ({ page }) => {
 test("accepting the trader's named price completes the trade in one step, after the fee", async ({ page }) => {
   await openSheet(page);
   await page.getByRole("button", { name: "Accept the trader's price" }).click();
-  await expect(page).toHaveURL(/\/practice\/\d+$/);
+  await expect(page).toHaveURL(/\/practice\/\d+\/?$/);
   // What they ask for is shown on your side as wanted; what you get is theirs.
   await expect(page.getByRole("button", { name: /^Wanted: 40 GNOT$/ })).toBeVisible();
   // As in any trade, you look at what you get before you can accept.
@@ -202,7 +202,7 @@ test("accepting the trader's named price completes the trade in one step, after 
 test("a price you name is filled by the trader", async ({ page }) => {
   await openSheet(page);
   await page.getByRole("button", { name: "Name your price to the trader" }).click();
-  await expect(page).toHaveURL(/\/practice\/\d+$/);
+  await expect(page).toHaveURL(/\/practice\/\d+\/?$/);
   await stageFromWallet(page, COIN, "Amount of GNOT", "10");
   await putIn(page);
   await page.getByRole("button", { name: "Name your price" }).click();

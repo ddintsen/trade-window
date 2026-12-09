@@ -9,6 +9,7 @@ docs/
 gno/
 scripts/
 apps/web/.next/
+apps/web/.pages/
 apps/web/node_modules/
 apps/web/test-results/
 apps/web/playwright-report/

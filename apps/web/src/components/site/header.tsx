@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Wordmark } from "@/components/brand/wordmark";
 import { WalletButton } from "@/components/wallet/wallet-button";
 import { boardDeployed, network, roomsDeployed } from "@/lib/chain/config";
 import { cx } from "@/lib/cx";
+import { useSitePath } from "@/lib/site-path";
 
 // Until a realm is live there is nothing to sign, so the wallet and the
 // network it would sign on stay out of the way.
@@ -18,7 +18,7 @@ const NAV = [
 ];
 
 function NavLinks() {
-  const path = usePathname() ?? "/";
+  const path = useSitePath();
   return (
     <>
       {NAV.map((item) => {

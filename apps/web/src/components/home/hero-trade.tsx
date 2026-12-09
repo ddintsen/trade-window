@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { asset } from "@/lib/site";
 import { roomsDeployed } from "@/lib/chain/config";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { PaneDiagram } from "@/components/brand/pane-diagram";
@@ -226,7 +227,7 @@ export function HeroTrade({ intro, keys }: { intro: ReactNode; keys: ReactNode }
       )}
     >
       {/* The still forest holds the screen until the live one has drawn. */}
-      <div aria-hidden className="absolute inset-0 bg-[url(/scenes/forest-night.webp)] bg-cover bg-center opacity-60" />
+      <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-60" style={{ backgroundImage: `url(${asset("/scenes/forest-night.webp")})` }} />
       {!flat && (
         <TradeStage
           state={state}
