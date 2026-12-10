@@ -2,6 +2,7 @@
 // and the contract page on a desktop, the start page and a practice room on a
 // phone. The film's own stills (capture.mjs with DRY=1 SNAP=1) cover the trade.
 //   node reel/shots.mjs <out-dir> [base-url]        REEL_BROWSER=chrome uses the installed Chrome and its graphics card
+//   SHOTS_ONLY=screen-home takes one of them
 import { mkdirSync } from "node:fs";
 import { chromium } from "../apps/web/node_modules/playwright/index.mjs";
 
@@ -47,7 +48,7 @@ const room = async (page) => {
   await page.waitForTimeout(5000);
 };
 
-const only = process.env.ONLY;
+const only = process.env.SHOTS_ONLY;
 const shots = [
   ["screen-home", "/", DESKTOP, hero],
   ["screen-contract", "/contract/", DESKTOP, read],
