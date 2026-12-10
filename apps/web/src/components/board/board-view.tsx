@@ -5,6 +5,7 @@ import { boardApi, boardTx } from "@/lib/chain/board";
 import { boardDeployed, network } from "@/lib/chain/config";
 import type { Listing, ListingSide } from "@/lib/chain/types";
 import { cx } from "@/lib/cx";
+import { requestsEnabled } from "@/lib/request/api";
 import { ago, duration } from "@/lib/format";
 import { useNow, usePolled } from "@/lib/hooks";
 import { sendCalls, WalletError } from "@/lib/wallet/adena";
@@ -36,9 +37,11 @@ function BoardNotDeployed() {
           <LinkButton href="/practice" variant="primary">
             Try a practice room
           </LinkButton>
-          <LinkButton href="/request" variant="secondary">
-            Send a private request
-          </LinkButton>
+          {requestsEnabled && (
+            <LinkButton href="/request" variant="secondary">
+              Send a private request
+            </LinkButton>
+          )}
         </div>
       </div>
     </div>

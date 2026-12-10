@@ -2,6 +2,7 @@ import { ENTRY_URL } from "@/components/site/entry-strip";
 import Link from "next/link";
 import { Mark } from "@/components/brand/mark";
 import { gnowebUrl, network, realms, REPO_URL } from "@/lib/chain/config";
+import { requestsEnabled } from "@/lib/request/api";
 
 export function Footer() {
   return (
@@ -18,7 +19,8 @@ export function Footer() {
           <Link className="py-0.5 hover:text-ink" href="/trade">Rooms</Link>
           <Link className="py-0.5 hover:text-ink" href="/practice">Practice room</Link>
           <Link className="py-0.5 hover:text-ink" href="/board">Board</Link>
-          <Link className="py-0.5 hover:text-ink" href="/request">Private request</Link>
+          {/* only where the backend that takes them is connected: a static copy of the site promises nothing it cannot do */}
+          {requestsEnabled && <Link className="py-0.5 hover:text-ink" href="/request">Private request</Link>}
         </div>
         <div className="flex flex-col gap-1 text-sm">
           <p className="mb-1 font-pixel text-[22px] text-frost">On chain</p>

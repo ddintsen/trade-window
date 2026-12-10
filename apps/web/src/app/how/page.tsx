@@ -4,6 +4,7 @@ import { Fold } from "@/components/how/fold";
 import { HowShows } from "@/components/how/how-shows";
 import { VerifiedAssets } from "@/components/site/verified-assets";
 import { LinkButton } from "@/components/ui/button";
+import { requestsEnabled } from "@/lib/request/api";
 import { asset } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -79,7 +80,7 @@ export default function HowPage() {
         <nav aria-label="More" className="mt-8 flex flex-col gap-1 lg:hidden">
           {[
             { href: "/contract", label: "Contract reference" },
-            { href: "/request", label: "Private trade request" },
+            ...(requestsEnabled ? [{ href: "/request", label: "Private trade request" }] : []),
           ].map((l) => (
             <Link key={l.href} href={l.href} className="notch flex h-12 items-center bg-surface px-4 text-[16px] text-ink active:bg-control">
               {l.label}
