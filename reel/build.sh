@@ -40,7 +40,13 @@ if [[ $STAGE == capture || $STAGE == all ]]; then
 fi
 
 if [[ $STAGE == sound || $STAGE == all ]]; then
-  "$PY" reel/music.py "$OUT/capture/log.json" "$OUT/music.wav"
+  # The music is a ready-made piece, not a generated score: "Bossa Antigua" by Kevin MacLeod
+  # (incompetech.com), Creative Commons Attribution 4.0; the credit is reel/MUSIC.txt. Download
+  # https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bossa%20Antigua.mp3 and pass the file as REEL_MUSIC.
+  : "${REEL_MUSIC:?set REEL_MUSIC to the Bossa Antigua MP3 (reel/README.md says where to get it)}"
+  seconds=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/picture.mp4" 2>/dev/null || echo 76.25)
+  # The shelf takes 5 dB off the shaker and the rim clicks: the owner asked for music that does not ring.
+  bash reel/track.sh "$REEL_MUSIC" "$OUT/music.wav" "$seconds" 0 3.5 -16 "highshelf=f=3500:g=-5"
 fi
 
 if [[ $STAGE == compose || $STAGE == all ]]; then
@@ -55,7 +61,8 @@ fi
 
 if [[ $STAGE == mux || $STAGE == all ]]; then
   ffmpeg -y -loglevel error -i "$OUT/picture.mp4" -i "$OUT/music.wav" -map 0:v -map 1:a \
-    -c:v copy -c:a aac -b:a 256k -movflags +faststart -shortest "$OUT/trade-window-film.mp4"
+    -c:v copy -c:a aac -b:a 256k -movflags +faststart -shortest \
+    -metadata title="Trade Window: a 76-second walkthrough" -metadata comment="$(cat reel/MUSIC.txt)" "$OUT/trade-window-film.mp4"
   cp "$OUT/picture.en.srt" "$OUT/trade-window-film.en.srt"
   cp "$OUT/picture.ru.srt" "$OUT/trade-window-film.ru.srt"
   cp "$OUT/picture.en.vtt" "$OUT/trade-window-film.en.vtt"

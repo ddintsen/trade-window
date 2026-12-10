@@ -6,7 +6,7 @@
 | --- | --- |
 | Live app | https://tradewindow.xyz ([how to check it](https://tradewindow.xyz/entry.html)), [practice with no wallet](https://tradewindow.xyz/practice) |
 | Realms | [`gno.land/r/nym-tradewindow001/rooms`](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms) and [`/board`](https://onyx.testnets.gno.land/r/nym-tradewindow001/board) |
-| Demo | [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) of the site as it is, recorded 10 December 2026 in practice rooms ([its words as text](https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt)) |
+| Demo | [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) of the site as it is, recorded 10 December 2026 in practice rooms ([its words as text](https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt)). Music: "Bossa Antigua" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Realm tests | 53 pass (49 rooms, 10 of them attacks, and 4 board): `scripts/gno/test-contracts.sh` |
 | On chain, 8 December 2026 | 1 room opened and settled, 7 transactions from 2 test wallets |
 
@@ -142,7 +142,7 @@ The script prints the five `NEXT_PUBLIC_*` values to set for the site.
 
 ## About this repository
 
-This is the canonical repository and the source of the [Gnome Tavern release](https://github.com/ddintsen/trade-window/releases/tag/gnome-tavern-2026). The default branch, `hackathon/gnome-tavern-2026`, is the code submitted to the hackathon. It is a fork of [dintsen/trade-window](https://github.com/dintsen/trade-window), the same author's earlier account, which holds the June 2026 prototype.
+Trade Window is its builder's own idea and own project from the first commit, in June 2026. This is the canonical repository and the source of the [Gnome Tavern release](https://github.com/ddintsen/trade-window/releases/tag/gnome-tavern-2026). The default branch, `hackathon/gnome-tavern-2026`, is the code submitted to the hackathon: [every commit since 26 November 2026](https://github.com/ddintsen/trade-window/compare/main...hackathon/gnome-tavern-2026). GitHub labels the repository a fork only because it continues that first prototype from the builder's earlier account, [dintsen/trade-window](https://github.com/dintsen/trade-window); nobody else's repository is upstream.
 
 ## License
 
