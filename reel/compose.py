@@ -311,7 +311,8 @@ def write_words():
     note = ('What the film shows: the site as it is' + (f', recorded {day}' if day else '') + ', in practice rooms. Balances are kept in the browser; '
             'nothing is signed and nothing is sent to a chain. The first ten seconds and the end, from 1:03, are story cards.')
     with open(f'{stem}.en.vtt', 'w', encoding='utf-8', newline='\n') as f:
-        f.write(f'WEBVTT\n\nNOTE\n{note}\n\n')
+        music = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'MUSIC.txt'), encoding='utf-8').read().strip()
+        f.write(f'WEBVTT\n\nNOTE\n{note}\n\nNOTE\n{music}\n\n')
         for a, b, text in lines:
             f.write(f"{stamp(a, '.')} --> {stamp(b, '.')}\n{text}\n\n")
 
