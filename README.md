@@ -6,15 +6,25 @@
 | --- | --- |
 | Live app | https://tradewindow.xyz ([how to check it](https://tradewindow.xyz/entry.html)), [practice with no wallet](https://tradewindow.xyz/practice) |
 | Realms | [`gno.land/r/nym-tradewindow001/rooms`](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms) and [`/board`](https://onyx.testnets.gno.land/r/nym-tradewindow001/board) |
-| Demo | [66-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4), recorded before the current design |
+| Demo | [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) of the site as it is, recorded 10 December 2026 in practice rooms |
 | Realm tests | 53 pass (49 rooms, 10 of them attacks, and 4 board): `scripts/gno/test-contracts.sh` |
 | On chain, 8 December 2026 | 1 room opened and settled, 7 transactions from 2 test wallets |
 
 [![Tests](https://github.com/ddintsen/trade-window/actions/workflows/tests.yml/badge.svg?branch=hackathon%2Fgnome-tavern-2026)](https://github.com/ddintsen/trade-window/actions/workflows/tests.yml)
 
-[Practice without a wallet](https://tradewindow.xyz/practice) · [Room 1 on Onyx](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) · [Settlement receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6) · [66-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) · [Gnome Tavern entry](https://dorahacks.io/build/52030)
+[Practice without a wallet](https://tradewindow.xyz/practice) · [Room 1 on Onyx](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) · [Settlement receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6) · [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) · [Gnome Tavern entry](https://dorahacks.io/build/52030)
 
-[![Trade Window practice room showing both sides of an exchange before confirmation](docs/media/trade-window-walkthrough.png)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4)
+[![The walkthrough film on Trade Window's start page: the headline Both or nothing over the trade window between two gnomes, with the Hold to ready key](docs/media/trade-window-walkthrough.png)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4)
+
+| A practice room before the trade | The same room after it |
+| --- | --- |
+| ![Room 1 in practice: you give 10 GNOT, you get 25 wrapped GNOT and Lanterns #7, with the keys Cancel trade and I am ready](docs/media/screen-room.jpg) | ![Room 1 traded: you received 29.85 wrapped GNOT and Lanterns #7 and gave 10 GNOT, after the 0.5% fee](docs/media/screen-room-traded.jpg) |
+
+| Start page | Contract reference | On a phone |
+| --- | --- | --- |
+| ![Start page: Both or nothing, the gnome across the bridge is ready, keys Hold to ready, Open a room and Practice first](docs/media/screen-home.jpg) | ![Contract reference: where the two realms live and what each call of the rooms realm does](docs/media/screen-contract.jpg) | <img src="docs/media/screen-phone-home.jpg" width="180" alt="Start page on a phone with the Hold to ready key and a tab bar: Play, Rooms, Board, How"> <img src="docs/media/screen-phone-room.jpg" width="180" alt="A practice room on a phone: the scene, You give with Add from your wallet, You get"> |
+
+The screens are the site on 10 December 2026. The rooms shown are practice rooms: balances kept in the browser, nothing signed, nothing sent to a chain.
 
 ## Verify it in one minute
 

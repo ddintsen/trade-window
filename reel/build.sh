@@ -12,11 +12,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 STAGE=${1:-all}
 OUT=${2:-/tmp/tw-reel}
+# PYTHON names the interpreter where it is not python3 (on Windows: PYTHON=python).
+PY=${PYTHON:-python3}
 mkdir -p "$OUT/fonts"
 
 if [[ $STAGE == fonts || $STAGE == all ]]; then
   # The site's own fonts (Handjet and Instrument Sans, both OFL), from the web build.
-  python3 - "$OUT/fonts" <<'PY'
+  "$PY" - "$OUT/fonts" <<'PY'
 import glob, sys
 from fontTools.ttLib import TTFont
 for f in glob.glob('apps/web/.next/static/media/*.woff2'):
@@ -33,15 +35,16 @@ if [[ $STAGE == cards || $STAGE == all ]]; then
 fi
 
 if [[ $STAGE == capture || $STAGE == all ]]; then
-  node reel/capture.mjs "$OUT/capture"
+  # REEL_SITE names the served site where it is not on :3000 (a static export works too).
+  node reel/capture.mjs "$OUT/capture" ${REEL_SITE:+"$REEL_SITE"}
 fi
 
 if [[ $STAGE == sound || $STAGE == all ]]; then
-  python3 reel/music.py "$OUT/capture/log.json" "$OUT/music.wav"
+  "$PY" reel/music.py "$OUT/capture/log.json" "$OUT/music.wav"
 fi
 
 if [[ $STAGE == compose || $STAGE == all ]]; then
-  python3 reel/compose.py "$OUT/capture" "$OUT" "$OUT/fonts" "$OUT/picture.mp4"
+  "$PY" reel/compose.py "$OUT/capture" "$OUT" "$OUT/fonts" "$OUT/picture.mp4"
 fi
 
 if [[ $STAGE == mux || $STAGE == all ]]; then

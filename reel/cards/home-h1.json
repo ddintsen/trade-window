@@ -1,7 +1,7 @@
 {
  "h1": {
-  "fontSize": "124.16px",
-  "lineHeight": "114.227px",
+  "fontSize": "226.8px",
+  "lineHeight": "204.12px",
   "fontFamily": "Handjet, \"Handjet Fallback\", \"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, sans-serif",
   "fontWeight": "640",
   "letterSpacing": "normal",
@@ -9,61 +9,26 @@
   "color": "rgb(232, 238, 235)",
   "words": [
    {
-    "text": "Nothing",
-    "x": 88,
-    "y": 91,
-    "w": 325,
-    "h": 139
+    "text": "Both",
+    "x": 80.0625,
+    "y": 71,
+    "w": 346.875,
+    "h": 253
    },
    {
-    "text": "crosses",
-    "x": 88,
-    "y": 205.21875,
-    "w": 339.609375,
-    "h": 139
+    "text": "or",
+    "x": 466.953125,
+    "y": 71,
+    "w": 166.78125,
+    "h": 253
    },
    {
-    "text": "until",
-    "x": 88,
-    "y": 319.4375,
-    "w": 182.59375,
-    "h": 139
-   },
-   {
-    "text": "you",
-    "x": 292.484375,
-    "y": 319.4375,
-    "w": 146.078125,
-    "h": 139
-   },
-   {
-    "text": "are",
-    "x": 460.453125,
-    "y": 319.4375,
-    "w": 135.125,
-    "h": 139
-   },
-   {
-    "text": "both",
-    "x": 88,
-    "y": 433.65625,
-    "w": 189.890625,
-    "h": 139
-   },
-   {
-    "text": "ready",
-    "x": 299.78125,
-    "y": 433.65625,
-    "w": 230.078125,
-    "h": 139
+    "text": "nothing",
+    "x": 673.75,
+    "y": 71,
+    "w": 580.34375,
+    "h": 253
    }
   ]
- },
- "p": {
-  "x": 88,
-  "y": 584.875,
-  "w": 516.65625,
-  "h": 90,
-  "text": "A trade room for two on Gno.land. Put in GNOT, tokens or NFTs, both get ready on the same version, and the second ready mark swaps everything in one transaction."
  }
 }
