@@ -24,6 +24,7 @@ import { ConfirmDialog, type ConfirmMode } from "./confirm-dialog";
 import { InvitePanel } from "./invite-panel";
 import { itemLook, itemName, keyOf, SLOTS, trustOf } from "./items";
 import { OfferPanel, type Marks } from "./offer-panel";
+import { STATIC_SITE } from "@/lib/site";
 import { SettlementReceiptPanel } from "./settlement-receipt";
 import { RoomScene, sceneControl } from "./room-scene";
 import type { StageSide, StageState } from "./stage";
@@ -804,8 +805,9 @@ export function TradeWindow({ kind, id }: { kind: VenueKind; id: number }) {
       {!practice && room.status === "settled" && (
         <SettlementReceiptPanel room={room} tokens={tokens} nameOf={nameOf} className="order-3 notch slab bg-surface p-5 sm:px-6 md:col-span-2 lg:px-8" />
       )}
-      {/* The two traders talk terms here; only the window settles. */}
-      {role && me && (
+      {/* The two traders talk terms here; only the window settles. A static copy of the site has no chat routes,
+          so a real room there shows no chat at all; a practice room keeps its scripted one. */}
+      {role && me && (practice || !STATIC_SITE) && (
         <TradeChat
           kind={kind}
           room={room.id}
