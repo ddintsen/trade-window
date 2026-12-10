@@ -14,11 +14,11 @@
 
 [Practice without a wallet](https://tradewindow.xyz/practice) · [Room 1 on Onyx](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) · [Settlement receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6) · [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) · [Gnome Tavern entry](https://dorahacks.io/build/52030)
 
-[![The walkthrough film on Trade Window's start page: the headline Both or nothing over the trade window between two gnomes, with the Hold to ready key](docs/media/trade-window-walkthrough.png)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4)
+[![The walkthrough film on Trade Window's start page: the headline Both or nothing over the trade window between two gnomes, with the Hold to ready key](docs/media/walkthrough-poster.png)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4)
 
-| A practice room before the trade | The same room after it |
-| --- | --- |
-| ![Room 1 in practice: you give 10 GNOT, you get 25 wrapped GNOT and Lanterns #7, with the keys Cancel trade and I am ready](docs/media/screen-room.jpg) | ![Room 1 traded: you received 29.85 wrapped GNOT and Lanterns #7 and gave 10 GNOT, after the 0.5% fee](docs/media/screen-room-traded.jpg) |
+| A practice room before the trade | The confirmation | The same room after it |
+| --- | --- | --- |
+| ![Room 1 in practice: you give 10 GNOT, you get 25 wrapped GNOT and Lanterns #7, with the keys Cancel trade and I am ready](docs/media/screen-room.jpg) | ![Complete the trade: you give 10 GNOT and they receive 9.95; you get 30 wrapped GNOT and receive 29.85, and Lanterns #7; the service keeps 0.5% of each coin and token](docs/media/trade-window-walkthrough.png) | ![Room 1 traded: you received 29.85 wrapped GNOT and Lanterns #7 and gave 10 GNOT, after the 0.5% fee](docs/media/screen-room-traded.jpg) |
 
 | Start page | Contract reference | On a phone |
 | --- | --- | --- |
