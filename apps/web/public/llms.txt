@@ -43,3 +43,17 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 - One counterparty per room, up to eight assets per side.
 - No independent audit.
 - Began as a June 2026 prototype by the same author, which is why the repository shows as a fork.
+
+## What comes next
+
+Plans for 2027, in order. None of this is built yet. Quarter by quarter, with the evidence each step must produce: [the roadmap](https://github.com/ddintsen/trade-window/blob/hackathon/gnome-tavern-2026/docs/ROADMAP.md).
+
+- OTC classifieds for tokens, NFTs and bundles.
+- An accepted listing that opens a private room with messaging.
+- A pilot with an independent community.
+- Then one cross-chain route on testnets.
+
+## By the same builder, in the same hackathon
+
+- [Budwood](https://budwood.click/): an orchard on Gno.land: take a cutting, or leave one for a stranger with a wish; the realm grows and draws every tree and remembers every hand. [Its page for AI readers](https://budwood.click/llms.txt)
+- [67 (Six Seven)](https://the67.click/): a prediction market on Gno.land where you can recompute a result yourself instead of trusting it. [Its page for AI readers](https://the67.click/llms.txt)
