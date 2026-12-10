@@ -47,11 +47,18 @@ if [[ $STAGE == compose || $STAGE == all ]]; then
   "$PY" reel/compose.py "$OUT/capture" "$OUT" "$OUT/fonts" "$OUT/picture.mp4"
 fi
 
+# words: the subtitles and the text version again, from a finished capture.
+if [[ $STAGE == words ]]; then
+  WORDS_ONLY=1 "$PY" reel/compose.py "$OUT/capture" "$OUT" "$OUT/fonts" "$OUT/picture.mp4"
+  for f in en.srt ru.srt en.vtt; do cp "$OUT/picture.$f" "$OUT/trade-window-film.$f"; done
+fi
+
 if [[ $STAGE == mux || $STAGE == all ]]; then
   ffmpeg -y -loglevel error -i "$OUT/picture.mp4" -i "$OUT/music.wav" -map 0:v -map 1:a \
     -c:v copy -c:a aac -b:a 256k -movflags +faststart -shortest "$OUT/trade-window-film.mp4"
   cp "$OUT/picture.en.srt" "$OUT/trade-window-film.en.srt"
   cp "$OUT/picture.ru.srt" "$OUT/trade-window-film.ru.srt"
+  cp "$OUT/picture.en.vtt" "$OUT/trade-window-film.en.vtt"
   ffmpeg -y -loglevel error -ss "${POSTER_AT:-12.2}" -i "$OUT/trade-window-film.mp4" -frames:v 1 "$OUT/trade-window-film-poster.png"
   echo "$OUT/trade-window-film.mp4"
 fi

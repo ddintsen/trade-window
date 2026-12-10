@@ -6,7 +6,7 @@
 | --- | --- |
 | Live app | https://tradewindow.xyz ([how to check it](https://tradewindow.xyz/entry.html)), [practice with no wallet](https://tradewindow.xyz/practice) |
 | Realms | [`gno.land/r/nym-tradewindow001/rooms`](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms) and [`/board`](https://onyx.testnets.gno.land/r/nym-tradewindow001/board) |
-| Demo | [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) of the site as it is, recorded 10 December 2026 in practice rooms |
+| Demo | [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) of the site as it is, recorded 10 December 2026 in practice rooms ([its words as text](https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt)) |
 | Realm tests | 53 pass (49 rooms, 10 of them attacks, and 4 board): `scripts/gno/test-contracts.sh` |
 | On chain, 8 December 2026 | 1 room opened and settled, 7 transactions from 2 test wallets |
 

@@ -13,6 +13,7 @@ matched headline, and the site zooms through into the closing cards.
 """
 import json
 import math
+import os
 import subprocess
 import sys
 
@@ -245,7 +246,82 @@ class Stream:
 
 
 # STILLS="9.7,23.5" saves those film times as PNG next to the output instead of writing the film: a quick look.
-STILLS = sorted(round(float(v) * FPS) for v in __import__('os').environ.get('STILLS', '').split(',') if v)
+# ------------------------------------------------------------------ the film's words as text
+def stamp(s, sep=','):
+    ms = int(round(s * 1000))
+    return f'{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d}{sep}{ms % 1000:03d}'
+
+
+def write_words():
+    """Subtitles beside the film (.en.srt, .ru.srt) and its words as text (.en.vtt)."""
+    lines = [
+        (0.15, 2.5, 'You meet a trader in the forest.'),
+        (2.5, 5.0, 'He has what you want. You have what he wants.'),
+        (5.0, 7.5, 'So who sends first? Send first and hope, or pay someone to hold it.'),
+        (7.5, 8.1, 'Nobody does.'),
+        (8.1, 10.0, 'Both or nothing.'),
+    ]
+    lines += [(c['at'], c['until'], c['text']) for c in captions]
+    lines += [
+        (63.75, 66.25, 'The contract holds both sides.'),
+        (66.25, 68.75, 'You can walk away until the swap.'),
+        (68.75, 71.25, 'Not even the admin can move a deposit.'),
+        (71.5, FILM_END, 'Trade Window. Try a practice room. Nothing touches a chain. tradewindow.xyz'),
+    ]
+    # Russian subtitles for the owner's channels; the picture keeps the site's English.
+    RU = {
+        'You meet a trader in the forest.': 'В лесу вы встречаете торговца.',
+        'He has what you want. You have what he wants.': 'У него есть то, что нужно вам. У вас есть то, что нужно ему.',
+        'So who sends first? Send first and hope, or pay someone to hold it.': 'Так кто отправит первым? Отправить и надеяться или платить посреднику.',
+        'Nobody does.': 'Никто.',
+        'Both or nothing.': 'Оба или ничего.',
+        'Trade Window: a trade room for two on gno.land.': 'Trade Window: комната обмена для двоих на gno.land.',
+        'Hold Ready on what you both see.': 'Удерживайте «Готов» на том, что видите вы оба.',
+        'Both offers cross at once, or nothing does.': 'Оба предложения переходят сразу, или не переходит ничего.',
+        'Open a room. The gnome trader sits down.': 'Откройте комнату. Гном-торговец садится напротив.',
+        'He puts in 25 wrapped GNOT and a lantern.': 'Он кладёт 25 wrapped GNOT и фонарь.',
+        'Point at an item to see what it is.': 'Наведите на предмет, чтобы увидеть, что это.',
+        'An NFT crosses whole, with no fee.': 'NFT переходит целиком и без комиссии.',
+        'A token nobody verified stays out.': 'Непроверенный токен в комнату не попадёт.',
+        'Put in 10 GNOT. The contract holds it.': 'Положите 10 GNOT. Их держит контракт.',
+        'Get ready on the revision you checked.': 'Подтвердите готовность на ревизии, которую проверили.',
+        'He changes his offer? Your ready mark drops.': 'Он поменял предложение? Ваша готовность снимается.',
+        'Look again. Nothing moved without you.': 'Посмотрите ещё раз. Без вас ничего не сдвинулось.',
+        'Both ready: it all swaps in one transaction.': 'Оба готовы: всё меняется одной транзакцией.',
+        'The lantern is yours. No middleman needed.': 'Фонарь ваш. Посредник не понадобился.',
+        'In a hurry? Take a named price.': 'Торопитесь? Примите названную цену.',
+        'Look, accept, and it trades in one step.': 'Посмотрели, приняли, и обмен прошёл в один шаг.',
+        'The contract holds both sides.': 'Контракт держит обе стороны.',
+        'You can walk away until the swap.': 'До обмена можно уйти в любой момент.',
+        'Not even the admin can move a deposit.': 'Даже админ не может сдвинуть депозит.',
+        'Trade Window. Try a practice room. Nothing touches a chain. tradewindow.xyz': 'Trade Window. Попробуйте тренировочную комнату: в сеть ничего не уходит. tradewindow.xyz',
+    }
+    missing = [text for _, _, text in lines if text not in RU]
+    if missing:
+        print('no Russian line for:', missing)
+    stem = out_path.rsplit('.', 1)[0]
+    for suffix, translate in (('en', lambda x: x), ('ru', lambda x: RU.get(x, x))):
+        with open(f'{stem}.{suffix}.srt', 'w', encoding='utf-8', newline='\n') as f:
+            for k, (a, b, text) in enumerate(lines, 1):
+                f.write(f'{k}\n{stamp(a)} --> {stamp(b)}\n{translate(text)}\n\n')
+    # The same words for readers who cannot watch the film, with a note on what it shows.
+    day = os.environ.get('REEL_RECORDED') or log.get('recorded')
+    if day and len(day) == 10 and day[4] == '-':
+        day = f"{int(day[8:])} {'January February March April May June July August September October November December'.split()[int(day[5:7]) - 1]} {day[:4]}"
+    note = ('What the film shows: the site as it is' + (f', recorded {day}' if day else '') + ', in practice rooms. Balances are kept in the browser; '
+            'nothing is signed and nothing is sent to a chain. The first ten seconds and the end, from 1:03, are story cards.')
+    with open(f'{stem}.en.vtt', 'w', encoding='utf-8', newline='\n') as f:
+        f.write(f'WEBVTT\n\nNOTE\n{note}\n\n')
+        for a, b, text in lines:
+            f.write(f"{stamp(a, '.')} --> {stamp(b, '.')}\n{text}\n\n")
+
+
+# WORDS_ONLY=1 writes the subtitles again from a finished capture, without composing the picture.
+if os.environ.get('WORDS_ONLY'):
+    write_words()
+    sys.exit(0)
+
+STILLS = sorted(round(float(v) * FPS) for v in os.environ.get('STILLS', '').split(',') if v)
 hook = Stream(f'{cards_dir}/hook.mkv', W, H)
 outro = Stream(f'{cards_dir}/outro.mkv', W, H)
 site = Stream(f'{cap_dir}/raw.mkv', SW, SH)
@@ -303,60 +379,5 @@ if STILLS:
 writer.stdin.close()
 writer.wait()
 
-
-# ------------------------------------------------------------------ subtitles
-def stamp(s):
-    ms = int(round(s * 1000))
-    return f'{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}'
-
-
-lines = [
-    (0.15, 2.5, 'You meet a trader in the forest.'),
-    (2.5, 5.0, 'He has what you want. You have what he wants.'),
-    (5.0, 7.5, 'So who sends first? Send first and hope, or pay someone to hold it.'),
-    (7.5, 8.1, 'Nobody does.'),
-    (8.1, 10.0, 'Nothing crosses until you are both ready.'),
-]
-lines += [(c['at'], c['until'], c['text']) for c in captions]
-lines += [
-    (63.75, 66.25, 'The contract holds both sides.'),
-    (66.25, 68.75, 'You can walk away until the swap.'),
-    (68.75, 71.25, 'Not even the admin can move a deposit.'),
-    (71.5, FILM_END, 'Trade Window. Try a practice room. Nothing touches a chain. tradewindow.xyz'),
-]
-# Russian subtitles for the owner's channels; the picture keeps the site's English.
-RU = {
-    'You meet a trader in the forest.': 'В лесу вы встречаете торговца.',
-    'He has what you want. You have what he wants.': 'У него есть то, что нужно вам. У вас есть то, что нужно ему.',
-    'So who sends first? Send first and hope, or pay someone to hold it.': 'Так кто отправит первым? Отправить и надеяться или платить посреднику.',
-    'Nobody does.': 'Никто.',
-    'Nothing crosses until you are both ready.': 'Ничего не перейдёт, пока вы оба не готовы.',
-    'Trade Window: a trade room for two on gno.land.': 'Trade Window: комната обмена для двоих на gno.land.',
-    'Six rules, all on one screen.': 'Шесть правил, и все на одном экране.',
-    'The swap is one function. Read it.': 'Обмен — это одна функция. Её можно прочитать.',
-    'Open a room. The gnome trader sits down.': 'Откройте комнату. Гном-торговец садится напротив.',
-    'He puts in 25 wrapped GNOT and a lantern.': 'Он кладёт 25 wrapped GNOT и фонарь.',
-    'Point at an item to see what it is.': 'Наведите на предмет, чтобы увидеть, что это.',
-    'An NFT crosses whole, with no fee.': 'NFT переходит целиком и без комиссии.',
-    'A token nobody verified stays out.': 'Непроверенный токен в комнату не попадёт.',
-    'Put in 10 GNOT. The contract holds it.': 'Положите 10 GNOT. Их держит контракт.',
-    'Get ready on the version you checked.': 'Подтвердите готовность на версии, которую проверили.',
-    'He changes his offer? Your ready mark drops.': 'Он поменял предложение? Ваша готовность снимается.',
-    'Look again. Nothing moved without you.': 'Посмотрите ещё раз. Без вас ничего не сдвинулось.',
-    'Both ready: it all swaps in one transaction.': 'Оба готовы: всё меняется одной транзакцией.',
-    'The lantern is yours. No middleman needed.': 'Фонарь ваш. Посредник не понадобился.',
-    'In a hurry? Take a named price.': 'Торопитесь? Примите названную цену.',
-    'Look, accept, and it trades in one step.': 'Посмотрели, приняли, и обмен прошёл в один шаг.',
-    'The contract holds both sides.': 'Контракт держит обе стороны.',
-    'You can walk away until the swap.': 'До обмена можно уйти в любой момент.',
-    'Not even the admin can move a deposit.': 'Даже админ не может сдвинуть депозит.',
-    'Trade Window. Try a practice room. Nothing touches a chain. tradewindow.xyz': 'Trade Window. Попробуйте тренировочную комнату: в сеть ничего не уходит. tradewindow.xyz',
-}
-missing = [text for _, _, text in lines if text not in RU]
-if missing:
-    print('no Russian line for:', missing)
-for suffix, translate in (('en', lambda x: x), ('ru', lambda x: RU.get(x, x))):
-    with open(out_path.rsplit('.', 1)[0] + f'.{suffix}.srt', 'w') as f:
-        for k, (a, b, text) in enumerate(lines, 1):
-            f.write(f'{k}\n{stamp(a)} --> {stamp(b)}\n{translate(text)}\n\n')
+write_words()
 print(out_path)

@@ -94,7 +94,8 @@ await page.addInitScript((gpu) => {
   if (!gpu) Object.defineProperty(window, "devicePixelRatio", { get: () => 1 });
 }, GPU);
 
-const log = { fps: FPS, view: VIEW, dpr: DPR, t0: T0, end: END, frames: [], clicks: [], keys: [], marks: {}, focus: [], captions: [], cuts: [] };
+// recorded: the real day of the capture (the page runs on its own clock), said in the film's words as text.
+const log = { fps: FPS, view: VIEW, dpr: DPR, t0: T0, end: END, recorded: new Date().toISOString().slice(0, 10), frames: [], clicks: [], keys: [], marks: {}, focus: [], captions: [], cuts: [] };
 let n = 0;
 let recording = true;
 const late = [];
