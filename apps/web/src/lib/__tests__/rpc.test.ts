@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { errorSummary, parseTypedValue, unquoteGo } from "@/lib/chain/rpc";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { abciQuery, ChainError, errorSummary, parseTypedValue, QUERY_TIMEOUT_MS, unquoteGo } from "@/lib/chain/rpc";
 
 describe("qeval output", () => {
   it("parses a string result the way the VM prints it", () => {
@@ -45,5 +45,52 @@ describe("qeval output", () => {
     ].join("\n");
     expect(errorSummary(log)).toBe("the room changed: review version 1 and lock again");
     expect(errorSummary("--= Error =--\nData: insufficient funds\n--= /Error =--")).toBe("insufficient funds");
+  });
+});
+
+describe("a read that the node does not answer", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  // A node that never answers: the request ends only when its signal aborts.
+  const silent = () =>
+    vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((_, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+    }));
+
+  it("ends with a message after the time limit", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", silent());
+    const read = abciQuery("vm/qeval", "x").then(
+      () => null,
+      (e: unknown) => e,
+    );
+    await vi.advanceTimersByTimeAsync(QUERY_TIMEOUT_MS - 1);
+    expect(await Promise.race([read, Promise.resolve("still waiting")])).toBe("still waiting");
+    await vi.advanceTimersByTimeAsync(1);
+    const error = await read;
+    expect(error).toBeInstanceOf(ChainError);
+    expect((error as ChainError).kind).toBe("network");
+    expect((error as ChainError).message).toMatch(/did not answer in 45 seconds/);
+  });
+
+  it("stays an abort when the caller stops it", async () => {
+    vi.stubGlobal("fetch", silent());
+    const ctl = new AbortController();
+    const read = abciQuery("vm/qeval", "x", ctl.signal).then(
+      () => null,
+      (e: unknown) => e,
+    );
+    ctl.abort();
+    const error = await read;
+    expect(error).toBeInstanceOf(DOMException);
+    expect((error as DOMException).name).toBe("AbortError");
+  });
+
+  it("reports an HTTP error from the node as it did before", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("busy", { status: 503 })));
+    await expect(abciQuery("vm/qeval", "x")).rejects.toMatchObject({ kind: "network", message: expect.stringMatching(/answered 503/) });
   });
 });

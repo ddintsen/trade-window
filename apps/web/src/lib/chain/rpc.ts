@@ -64,8 +64,27 @@ export function errorSummary(log: string): string {
   return lines.find((l) => l && !l.startsWith("--=")) ?? "unknown error";
 }
 
+/**
+ * How long one read may take. The testnet node usually answers in a second
+ * or two and sometimes in tens of seconds; past this the read ends with a
+ * message instead of waiting without end.
+ */
+export const QUERY_TIMEOUT_MS = 45_000;
+
 export async function abciQuery(path: string, data = "", signal?: AbortSignal): Promise<string> {
+  // One controller for both ways a read can stop: the caller's own abort
+  // (kept as an abort) and the time limit (told as a network error).
+  const ctl = new AbortController();
+  const stop = () => ctl.abort();
+  if (signal?.aborted) ctl.abort();
+  signal?.addEventListener("abort", stop, { once: true });
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    ctl.abort();
+  }, QUERY_TIMEOUT_MS);
   let res: Response;
+  let body: AbciResponse;
   try {
     res = await fetch(network.rpcUrl, {
       method: "POST",
@@ -76,14 +95,19 @@ export async function abciQuery(path: string, data = "", signal?: AbortSignal): 
         method: "abci_query",
         params: { path, data: data ? toBase64(data) : "" },
       }),
-      signal,
+      signal: ctl.signal,
     });
+    if (!res.ok) throw new ChainError(`${network.name} answered ${res.status}`, "network");
+    body = (await res.json()) as AbciResponse;
   } catch (e) {
+    if (e instanceof ChainError) throw e;
+    if (timedOut) throw new ChainError(`${network.name} did not answer in ${QUERY_TIMEOUT_MS / 1000} seconds`, "network");
     if (e instanceof DOMException && e.name === "AbortError") throw e;
     throw new ChainError(`Cannot reach ${network.name}`, "network");
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", stop);
   }
-  if (!res.ok) throw new ChainError(`${network.name} answered ${res.status}`, "network");
-  const body = (await res.json()) as AbciResponse;
   if (body.error) throw new ChainError(body.error.data || body.error.message || "query failed", "query");
   const base = body.result?.response?.ResponseBase;
   if (!base) throw new ChainError("Empty answer from the node", "parse");

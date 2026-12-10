@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChainError } from "@/lib/chain/rpc";
 import type { Asset, Room } from "@/lib/chain/types";
 import { verifiedList, type VerifiedList } from "@/lib/chain/verified";
+import { tickStarts } from "@/lib/poll-policy";
 import { subscribePractice } from "@/lib/venue/practice";
 import type { Venue } from "@/lib/venue/types";
 
@@ -27,7 +28,8 @@ export interface Loaded<T> {
 /**
  * Polls a read while the tab is visible. A response is committed only if
  * it answers the latest request, so a slow old answer never replaces a
- * newer one.
+ * newer one. A timer tick lets a read that is still running finish
+ * (lib/poll-policy.ts); refresh() starts a new one at once.
  */
 export function usePolled<T>(
   key: string | null,
@@ -42,17 +44,20 @@ export function usePolled<T>(
 
   const seq = useRef(0);
   const inflight = useRef<AbortController | null>(null);
+  const runningSince = useRef<number | null>(null);
   const loader = useRef(load);
   useEffect(() => {
     loader.current = load;
   });
 
-  const run = useCallback(async () => {
+  const run = useCallback(async (tick = false) => {
     if (key === null) return;
+    if (tick && !tickStarts(runningSince.current, Date.now())) return;
     const mine = ++seq.current;
     inflight.current?.abort();
     const ctl = new AbortController();
     inflight.current = ctl;
+    runningSince.current = Date.now();
     try {
       const value = await loader.current(ctl.signal);
       if (mine !== seq.current) return;
@@ -61,17 +66,21 @@ export function usePolled<T>(
       if (mine !== seq.current || (e instanceof DOMException && e.name === "AbortError")) return;
       const error = e instanceof Error ? e : new Error(String(e));
       setState((s) => (s.key === key ? { ...s, error, loading: false } : s));
+    } finally {
+      if (mine === seq.current) runningSince.current = null;
     }
   }, [key]);
+  const refresh = useCallback(() => run(), [run]);
 
   useEffect(() => {
     if (key === null) return;
     const generation = seq;
     const pending = inflight;
+    const since = runningSince;
     void run();
     let timer: ReturnType<typeof setInterval> | null = null;
     const startTimer = () => {
-      if (timer === null && intervalMs > 0) timer = setInterval(() => void run(), intervalMs);
+      if (timer === null && intervalMs > 0) timer = setInterval(() => void run(true), intervalMs);
     };
     const stopTimer = () => {
       if (timer !== null) clearInterval(timer);
@@ -93,11 +102,12 @@ export function usePolled<T>(
       unsubscribe();
       generation.current++;
       pending.current?.abort();
+      since.current = null;
     };
   }, [key, intervalMs, practice, run]);
 
   const current = state.key === key ? state : blank(key);
-  return { data: current.data, error: current.error, loading: current.loading, updatedAt: current.updatedAt, refresh: run };
+  return { data: current.data, error: current.error, loading: current.loading, updatedAt: current.updatedAt, refresh };
 }
 
 export function useRoom(venue: Venue, id: number | null) {
