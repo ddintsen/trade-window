@@ -11,15 +11,15 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 - [Live app](https://tradewindow.xyz/)
 - [gno.land/r/nym-tradewindow001/rooms](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms)
 - [gno.land/r/nym-tradewindow001/board](https://onyx.testnets.gno.land/r/nym-tradewindow001/board)
-- [Repository](https://github.com/ddintsen/trade-window)
-- [76-second walkthrough of the site as it is (recorded 10 December 2026, in practice rooms)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4); [its words as text](https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt)
+- [Repository](https://github.com/ddintsen/trade-window). Original work: its builder's own idea and own project from the first commit, in June 2026. GitHub labels it a fork only because it continues that prototype from the builder's earlier account, [dintsen/trade-window](https://github.com/dintsen/trade-window); nobody else's repository is upstream. The hackathon work is [every commit since 26 November 2026](https://github.com/ddintsen/trade-window/compare/main...hackathon/gnome-tavern-2026).
+- [76-second walkthrough of the site as it is (recorded 10 December 2026, in practice rooms)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4); [its words as text](https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt). Music: "Bossa Antigua" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - [Entry on DoraHacks](https://dorahacks.io/build/52030)
 - [The same page for people](https://tradewindow.xyz/entry.html)
 
 ## Try it in 60 seconds
 
 1. Open a [practice room](https://tradewindow.xyz/practice) against the scripted gnome trader. No wallet, play balances, the same rules.
-2. Put something in, look at their items and press I am ready. The trader changes the offer on you: your ready mark clears, because the room has a new version.
+2. Put something in, look at their items and press I am ready. The trader changes the offer on you: your ready mark clears, because the room has a new revision (the realm calls it a version).
 3. See it on chain: [Room 1 on gno.land](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) reads settled, version 4, and its [settlement receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6) is in block 1,435,335.
 
 ## Where the evidence is
@@ -42,7 +42,6 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 - NFT settlement is covered by realm tests and has no Onyx receipt yet.
 - One counterparty per room, up to eight assets per side.
 - No independent audit.
-- Began as a June 2026 prototype by the same author, which is why the repository shows as a fork.
 
 ## What comes next
 
