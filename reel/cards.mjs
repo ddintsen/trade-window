@@ -18,7 +18,7 @@ const FPS = 30;
 export const HOOK = [0, 300]; // 0 to 10 s
 export const OUTRO = [1900, Math.ceil(76.25 * FPS)]; // 63.33 s (the zoom into the cards) to the end
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.REEL_BROWSER === "chrome" ? { channel: "chrome" } : {});
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
 await page.goto(pathToFileURL(resolve(here, "cards.html")).href);
 const data = (file, type) => `data:${type};base64,${readFileSync(file).toString("base64")}`;

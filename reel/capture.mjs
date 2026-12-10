@@ -33,12 +33,21 @@ mkdirSync(out, { recursive: true });
 const ff = DRY ? null : spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "-",
   "-c:v", "libx264", "-preset", "veryfast", "-crf", "10", "-pix_fmt", "yuv420p", `${out}/raw.mkv`], { stdio: ["pipe", "inherit", "inherit"] });
 
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+// REEL_BROWSER=chrome films with the installed Chrome on a machine that has a graphics card: the 3D scenes are
+// drawn at the page's own scale and keep their own life (fireflies, lantern light). Without it the capture runs in
+// software WebGL, as in a cloud container: the scenes at 1x and in their slow-device mode.
+const GPU = process.env.REEL_BROWSER === "chrome";
+const browser = await chromium.launch(
+  GPU
+    ? { channel: "chrome", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--hide-scrollbars"] }
+    : { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] },
+);
 const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: DRY ? 1 : DPR });
 const page = await context.newPage();
 page.setDefaultTimeout(240_000);
-await page.clock.install({ time: new Date("2026-10-15T18:30:00Z") });
-await page.addInitScript(() => {
+// The film's own day and hour (a practice room shows when it was traded).
+await page.clock.install({ time: new Date(process.env.REEL_TIME ?? "2026-12-10T18:30:00Z") });
+await page.addInitScript((gpu) => {
   const queue = [];
   let id = 0;
   window.requestAnimationFrame = (cb) => {
@@ -49,13 +58,41 @@ await page.addInitScript(() => {
     const i = queue.findIndex((q) => q.id === handle);
     if (i >= 0) queue.splice(i, 1);
   };
-  window.__reelFrame = () => {
+  // CSS transitions and animations run on the film's clock too: each is held when first seen and moved on
+  // by one frame's worth per frame, so a one-second fade takes thirty frames however fast the machine draws.
+  const seen = new WeakMap();
+  const over = new WeakSet();
+  const stepAnimations = (dt) => {
+    for (const a of document.getAnimations()) {
+      if (over.has(a)) continue;
+      let t = seen.get(a);
+      if (t === undefined) {
+        t = 0;
+        try {
+          a.pause();
+        } catch {}
+      }
+      const target = a.effect?.target;
+      const held = a.animationName && target && getComputedStyle(target, a.effect.pseudoElement ?? undefined).animationPlayState.split(", ").every((v) => v === "paused");
+      if (!held) t += dt;
+      seen.set(a, t);
+      const end = a.effect?.getComputedTiming().endTime;
+      try {
+        if (Number.isFinite(end) && t >= end) {
+          over.add(a);
+          a.finish();
+        } else a.currentTime = t;
+      } catch {}
+    }
+  };
+  window.__reelFrame = (dt) => {
     const now = performance.now();
     for (const q of queue.splice(0)) q.cb(now);
+    stepAnimations(dt);
   };
-  // The page is captured at 2x, the 3D scenes drawn at 1x: software WebGL draws a frame in seconds.
-  Object.defineProperty(window, "devicePixelRatio", { get: () => 1 });
-});
+  // The page is captured at 2x. In software WebGL the 3D scenes are drawn at 1x: a frame takes seconds there.
+  if (!gpu) Object.defineProperty(window, "devicePixelRatio", { get: () => 1 });
+}, GPU);
 
 const log = { fps: FPS, view: VIEW, dpr: DPR, t0: T0, end: END, frames: [], clicks: [], keys: [], marks: {}, focus: [], captions: [], cuts: [] };
 let n = 0;
@@ -69,7 +106,7 @@ const film = () => T0 + now();
 async function frame(count = 1) {
   for (let i = 0; i < count; i++) {
     await page.clock.runFor(1000 / FPS);
-    await page.evaluate(() => window.__reelFrame());
+    await page.evaluate((dt) => window.__reelFrame(dt), 1000 / FPS);
     if (!recording) continue;
     if (ff) {
       const jpeg = await page.screenshot({ type: "jpeg", quality: 94 });
@@ -143,6 +180,22 @@ async function press() {
   down = false;
   await frame(2);
 }
+/** The hidden pointer leaves the items, so no tooltip stays open under a finished trade. */
+async function rest() {
+  cur.x = 420;
+  cur.y = 330;
+  await page.mouse.move(cur.x, cur.y);
+}
+/** A press that is held for some seconds, as the home page's Ready key asks. */
+async function holdDown(seconds) {
+  down = true;
+  await page.mouse.down();
+  log.clicks.push(now());
+  await frame(Math.round(seconds * FPS));
+  await page.mouse.up();
+  down = false;
+  await frame(2);
+}
 async function type(text) {
   for (const ch of text) {
     await page.keyboard.type(ch);
@@ -189,47 +242,60 @@ await page.goto(`${base}/practice`);
 await page.evaluate((scene) => {
   localStorage.clear();
   sessionStorage.clear();
-  if (scene) localStorage.setItem("tw.scene", "still");
-}, SCENE);
+  if (scene) localStorage.setItem("tw.scene", scene);
+}, SCENE ? (GPU ? "on" : "still") : "");
 
-// The home page loads off camera; recording starts half a second after its scene first draws,
-// so the panes light while the cards dissolve and cross just after.
+// The home page loads off camera; recording starts once its live scene has drawn and faded in over the
+// still forest, so the cards dissolve into the bridge with both traders on it.
 recording = false;
 await page.goto(`${base}/`);
 await page.getByRole("heading", { level: 1 }).waitFor();
 if (SCENE) {
-  for (let i = 0; i < 30 * FPS && !(await page.locator("canvas").count()); i++) await frame();
-  await frame(15);
+  const live = page.locator("section.hero-trade div[aria-hidden].opacity-100");
+  for (let i = 0; i < 40 * FPS && !(await live.count()); i++) await frame();
+  await frame(34);
 }
 recording = true;
 mark("home");
 await focus(null);
 
-// 1. The promise, in the site's own scene.
+// 1. The promise, on the bridge every room shows. The gnome gets ready.
 await sync(10.0, "home line");
 line("Trade Window: a trade room for two on gno.land.", 13.75);
-await sync(13.75, "rules");
+const holdKey = page.getByRole("button", { name: "Hold to ready" });
+cur.x = 1090;
+cur.y = 520;
+await sync(12.4, "to the key");
+await moveTo(holdKey, 1.1);
+await sync(13.75, "hold");
 
-// 2. The rules, then the function that swaps.
-line("Six rules, all on one screen.", 16.25);
-await scrollToElement(page.getByRole("heading", { name: "Every rule, on one screen" }), 96, 1.0);
-await sync(16.25, "code");
-line("The swap is one function. Read it.", 18.75);
-await scrollToElement(page.getByRole("heading", { name: "The swap is one function" }), 120, 1.0);
+// 2. Hold Ready through, on exactly what is on the bridge.
+line("Hold Ready on what you both see.", 16.25);
+await holdDown(1.2);
+mark("hero-traded");
+await sync(16.25, "both");
+
+// 3. Both offers cross at once.
+line("Both offers cross at once, or nothing does.", 18.75);
+cur.shown = false;
 await sync(18.75, "rooms");
 
 // 3. A room with the gnome trader.
 await cut("/practice", page.getByRole("button", { name: "Open practice room" }));
 mark("rooms");
 line("Open a room. The gnome trader sits down.", 21.25);
+// The form's key sits below the first screen: the page stands at the form from the cut's first frame.
 const openForm = page.getByRole("form", { name: "Open a practice room" });
+const formBox = await openForm.boundingBox();
+await page.evaluate((y) => window.scrollTo(0, y), Math.max(0, formBox.y + formBox.height + 40 - VIEW.height));
 await focus(openForm, 40);
-cur.x = 1000;
-cur.y = 700;
+cur.x = 860;
+cur.y = 640;
 await hold(0.3);
 await moveTo(page.getByRole("button", { name: "Open practice room" }), 0.9);
 await press();
-await until(page.getByRole("heading", { level: 1, name: /Trade 1/ }));
+await until(page.getByRole("heading", { level: 1, name: /Room 1/ }));
+await page.evaluate(() => window.scrollTo(0, 0));
 mark("room");
 await focus(null);
 await sync(21.25, "deposit line");
@@ -240,17 +306,21 @@ const mine = page.getByRole("region", { name: "You give" });
 await focus(theirs, 60);
 await sync(23.75, "tooltip");
 
-// 4. Pointing at an item tells what it is.
+// 4. Pointing at an item tells what it is; a press marks it looked at.
 line("Point at an item to see what it is.", 27.5);
 await moveTo(page.getByRole("button", { name: /^25 wrapped GNOT/ }), 0.9, 0, 10);
 mark("look");
 await frame(2);
 await focusTip(theirs);
+await sync(26.6, "looked at the crate");
+await press();
 await sync(27.5, "lantern");
 line("An NFT crosses whole, with no fee.", 30.0);
 await moveTo(page.getByRole("button", { name: /^Lanterns #7/ }), 0.7, 0, 10);
 await frame(2);
 await focusTip(theirs);
+await sync(29.3, "looked at the lantern");
+await press();
 await sync(30.0, "wallet");
 
 // 5. Your side; an unverified token stays out.
@@ -263,6 +333,8 @@ await focus(wallet, 36);
 await moveTo(wallet.getByRole("button", { name: /PEBBLE in your wallet, not verified$/ }), 0.6);
 await press();
 mark("unverified");
+await frame(4);
+await focus(wallet, 36);
 await sync(31.875, "unverified line");
 line("A token nobody verified stays out.", 33.75);
 await sync(33.75, "gnot");
@@ -270,6 +342,13 @@ line("Put in 10 GNOT. The contract holds it.", 37.5);
 await moveTo(wallet.getByRole("button", { name: /^1,000 GNOT in your wallet$/ }), 0.6);
 await press();
 await frame(4);
+await focus(wallet, 36);
+// The amount field takes the keys whether or not the wallet handed it the focus.
+const amount = wallet.getByLabel("Amount of GNOT");
+if (!(await amount.evaluate((el) => el === document.activeElement))) {
+  await moveTo(amount, 0.4);
+  await press();
+}
 await type("10");
 await moveTo(wallet.getByRole("button", { name: "Add to your offer" }), 0.6);
 await press();
@@ -280,13 +359,13 @@ await press();
 mark("deposited");
 await sync(37.5, "ready");
 
-// 6. Get ready on the version you checked.
+// 6. Get ready on the revision you checked.
 const bar = page.getByRole("region", { name: "The trade" });
 await focus(bar, 40);
-line("Get ready on the version you checked.", 41.25);
+line("Get ready on the revision you checked.", 41.25);
 await moveTo(page.getByRole("button", { name: "I am ready" }).first(), 0.7);
 await press();
-const readyDialog = page.getByRole("dialog", { name: /^Get ready on version \d+$/ });
+const readyDialog = page.getByRole("dialog", { name: /^Get ready on revision \d+$/ });
 await until(readyDialog);
 await focus(readyDialog, 24);
 await hold(1.0);
@@ -303,10 +382,16 @@ line("He changes his offer? Your ready mark drops.", 43.75);
 await focusAll([notice, page.getByRole("button", { name: /^30 wrapped GNOT/ })]);
 await sync(43.75, "look again");
 line("Look again. Nothing moved without you.", 46.25);
+// The notice stands over the lower slots until it is acknowledged.
+await moveTo(page.getByRole("button", { name: "Got it" }), 0.5);
+await press();
+await frame(4);
 await focus(theirs, 60);
-await moveTo(page.getByRole("button", { name: /^30 wrapped GNOT/ }), 0.8, 0, 10);
+await moveTo(page.getByRole("button", { name: /^30 wrapped GNOT/ }), 0.7, 0, 10);
 await frame(2);
 await focusTip(theirs);
+await sync(45.75, "looked again");
+await press();
 await sync(46.25, "swap");
 
 // 8. Both ready: everything swaps at once.
@@ -324,10 +409,12 @@ await press();
 mark("settled");
 await focus(null);
 cur.shown = false;
+await rest();
 await sync(51.25, "complete");
 line("The lantern is yours. No middleman needed.", 53.75);
 const received = page.getByText(/^You received/);
-await focusAll([received, theirs.getByRole("button").first()]);
+await until(received, 10);
+await focus(received, 150);
 await sync(53.75, "price");
 
 // 9. Or take a named price in one step.
@@ -341,7 +428,8 @@ await frame(4);
 await scrollToElement(page.getByRole("region", { name: "Trade at a named price" }), 330, 0.7);
 await moveTo(page.getByRole("button", { name: "Accept the trader's price" }), 0.8);
 await press();
-await until(page.getByRole("heading", { level: 1, name: /Trade 2/ }));
+await until(page.getByRole("heading", { level: 1, name: /Room 2/ }));
+await page.evaluate(() => window.scrollTo(0, 0));
 mark("price");
 await focus(theirs, 60);
 await sync(58.75, "price look");
@@ -350,6 +438,7 @@ await moveTo(page.getByRole("button", { name: /not looked at yet/ }).first(), 0.
 await frame(2);
 await focusTip(theirs);
 await hold(0.9);
+await press();
 await focus(bar, 40);
 await moveTo(page.getByRole("button", { name: "Accept their price" }).first(), 0.7);
 await press();
@@ -361,8 +450,9 @@ await moveTo(acceptDialog.getByRole("button", { name: "Accept and trade" }), 0.6
 await press();
 mark("price-settled");
 cur.shown = false;
+await rest();
 await frame(4);
-await focusAll([received, theirs.getByRole("button").first()]);
+await focus(null);
 await sync(END, "end");
 mark("end");
 

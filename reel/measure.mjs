@@ -1,11 +1,13 @@
 // One-off: measures the home headline for the match cut and saves the item icons the cards use.
+//   node reel/measure.mjs <cards-dir> [base-url]      ICONS=0 measures the headline only; REEL_BROWSER=chrome uses the installed Chrome
 import { writeFileSync } from "node:fs";
 import { chromium } from "../apps/web/node_modules/playwright/index.mjs";
 const out = process.argv[2];
-const browser = await chromium.launch();
+const base = process.argv[3] ?? "http://127.0.0.1:3000";
+const browser = await chromium.launch(process.env.REEL_BROWSER === "chrome" ? { channel: "chrome" } : {});
 const page = await browser.newPage({ viewport: { width: 1440, height: 810 }, deviceScaleFactor: 2 });
 await page.addInitScript(() => localStorage.setItem("tw.scene", "off"));
-await page.goto("http://127.0.0.1:3000/");
+await page.goto(`${base}/`);
 await page.waitForTimeout(800);
 const h1 = await page.evaluate(() => {
   const el = document.querySelector("h1");
@@ -26,11 +28,14 @@ const h1 = await page.evaluate(() => {
   }
   return { fontSize: cs.fontSize, lineHeight: cs.lineHeight, fontFamily: cs.fontFamily, fontWeight: cs.fontWeight, letterSpacing: cs.letterSpacing, fvs: cs.fontVariationSettings, color: cs.color, words };
 });
-const p = await page.evaluate(() => { const el = document.querySelector("h1 + p"); const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, text: el.textContent }; });
-writeFileSync(`${out}/home-h1.json`, JSON.stringify({ h1, p }, null, 1));
+writeFileSync(`${out}/home-h1.json`, JSON.stringify({ h1 }, null, 1));
+if (process.env.ICONS === "0") {
+  await browser.close();
+  process.exit(0);
+}
 // Item icons from a practice room.
 await page.evaluate(() => localStorage.setItem("tw.scene", "off"));
-await page.goto("http://127.0.0.1:3000/practice");
+await page.goto(`${base}/practice`);
 await page.getByRole("button", { name: "Open practice room" }).click();
 await page.getByRole("button", { name: /^25 wrapped GNOT/ }).waitFor({ timeout: 60000 });
 await page.waitForTimeout(1500);

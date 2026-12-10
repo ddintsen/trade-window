@@ -19,7 +19,9 @@ bash reel/build.sh all /tmp/tw-reel
 DRY=1 SNAP=1 node reel/capture.mjs /tmp/tw-dry              # a quick walk through every step: timing and a still per step
 ```
 
-In the cloud container the capture takes over an hour (software WebGL on two cores); with a GPU, drop the swiftshader flags in `capture.mjs`. Cards, lines, camera and music change in minutes: edit and rerun `cards`, `sound`, `compose` and `mux`.
+In the cloud container the capture takes over an hour (software WebGL on two cores). On a machine with Chrome and a graphics card, `REEL_BROWSER=chrome` runs the capture, the cards and `measure.mjs` in the installed Chrome with the real 3D scenes: the capture then takes about ten minutes and the compose about fifteen. On Windows also set `PYTHON=python` and give an out-dir (`bash reel/build.sh all D:/some/folder`). `REEL_SITE=http://127.0.0.1:4733` points the capture at a site served elsewhere; a static export served the way GitHub Pages serves it works.
+
+When the home page's headline changes, measure it again (`node reel/measure.mjs reel/cards/home-h1.json <site>`), set the same words and size in `cards.html`, and check that `cards.mjs` prints the match within a pixel. `node reel/shots.mjs <out-dir> <site>` takes the README's screens (start page, contract page, phone); the room screens are frames of the capture. Cards, lines, camera and music change in minutes: edit and rerun `cards`, `sound`, `compose` and `mux`.
 
 ## Changing it
 
