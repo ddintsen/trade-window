@@ -23,11 +23,16 @@ front, so that an empty or `/…` base path is not rewritten.
 
 The walkthrough video is only on `gh-pages` (`media/`), not in this branch.
 
+GitHub also commits to `gh-pages` when the custom domain is set in the
+repository's Pages settings, so run `git pull --rebase origin gh-pages` in the
+clone before you push.
+
 ## What a static copy does not have
 
-- Trade chat: its routes need a server and Redis. The room says the chat is
-  not switched on. Practice rooms keep their scripted chat.
-- Private requests: no backend is set, so the page says "Not connected yet".
+- Trade chat: its routes need a server and Redis. A real room shows no chat
+  there. Practice rooms keep their scripted chat.
+- Private requests: no backend is set, so nothing links the request page.
+  Opened by its address it says "Not connected yet".
 - Response headers. The content security policy and referrer policy are in
   the page itself, and the page hides itself inside a frame.
 - The server's redirects from old addresses.
