@@ -5,11 +5,11 @@ Trade Window's film, 76 s: a short story on cards (you meet a trader; who sends 
 | File | What it does |
 | --- | --- |
 | `cards.html`, `cards.mjs` | The cards in the site's type, colours and pieces (slots with the real item icons, the How it works panes, the mark), rendered frame by frame: the opening (0–10 s) and the closing (63.33 s to the end). The headline is set exactly where the home page draws it, so the cut matches; the script prints the check |
-| `capture.mjs` | Drives the production build with Playwright at 1440 × 810 and 2×, under a fake clock: the home page with its scene, the rules and the Lock function, then a practice trade and a named price. Every timer, the trader's moves and every frame of the 3D scenes happen at film time. Lines and cuts are synced to the score's bars; steps that run long are reported. Writes `raw.mkv` and `log.json` |
-| `compose.py` | Joins the parts: cards, then a matched dissolve into the framed site (a camera easing to each action, at most 1.5×; a drawn pointer with a ring per press; one line at a time under the screen, its words rising into place), then a zoom through into the closing cards. Writes the film and its SRT files; `STILLS="9.7,23.5"` saves stills instead, for a quick look |
+| `capture.mjs` | Drives the production build with Playwright at 1440 × 810 and 2×, under a fake clock: the home page with its scene, where the pointer holds Ready and both offers cross, then a practice trade and a named price. Every timer, the trader's moves and every frame of the 3D scenes happen at film time. Lines and cuts are synced to the score's bars; steps that run long are reported. Writes `raw.mkv` and `log.json` |
+| `compose.py` | Joins the parts: cards, then a matched dissolve into the framed site (a camera easing to each action, at most 1.5×; a drawn pointer with a ring per press; one line at a time under the screen, its words rising into place), then a zoom through into the closing cards. Writes the film, its SRT files and its words as text (`.en.vtt`, with a note on what the film shows; the site serves it beside the film). `WORDS_ONLY=1` (the `words` stage of `build.sh`) writes them again from a finished capture. `STILLS="9.7,23.5"` saves stills instead, for a quick look |
 | `music.py` | The score, 96 BPM, cut to the film's bars: a heartbeat under the story in B minor, a stop and a swell into the site, a warm groove in D major that falls away while the trader changes his offer, pad and piano for the closing lines, a held chord. Taps for presses and keys, a swell on each settlement. −16 LUFS integrated, true peak below −1.5 dBTP, low-passed at 8 kHz. Nothing sampled or licensed |
 | `measure.mjs` | One-off: measures the home headline and saves the item icons into `cards/` |
-| `build.sh` | fonts, cards, capture, sound, compose, mux |
+| `build.sh` | fonts, cards, capture, sound, compose, mux; `words` on its own writes the subtitles and the text again |
 
 ## Build
 

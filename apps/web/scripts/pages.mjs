@@ -50,6 +50,9 @@ if (process.env.CNAME) writeFileSync(join(out, "CNAME"), `${process.env.CNAME}\n
 if (video) {
   mkdirSync(join(out, "media"), { recursive: true });
   copyFileSync(video, join(out, "media", "trade-window-walkthrough.mp4"));
+  // The film's words as text (reel/compose.py writes them beside the film), for readers who cannot watch it.
+  const words = video.replace(/\.mp4$/i, ".en.vtt");
+  if (existsSync(words)) copyFileSync(words, join(out, "media", "trade-window-walkthrough.en.vtt"));
 }
 
 // The plain pages are written for the domain root.
