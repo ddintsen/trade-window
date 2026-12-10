@@ -92,7 +92,7 @@ function Listings() {
             </Link>
           </li>
         ))}
-        {!list.data && <li className="bg-surface px-5 py-4 text-[15px] text-muted">Reading the board…</li>}
+        {!list.data && <li className="bg-surface px-5 py-4 text-[15px] text-muted">{list.error ? "The board could not be read just now." : "Reading the board…"}</li>}
       </ul>
     </section>
   );
