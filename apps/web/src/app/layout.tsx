@@ -72,7 +72,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: headline, template: "%s, Trade Window" },
   description,
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", types: { "text/markdown": "/llms.txt" } },
   openGraph: {
     title: headline,
     description,
