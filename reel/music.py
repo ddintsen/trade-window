@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Original score for the Trade Window film, synthesized in code and cut
+"""No longer used: since 10 December 2026 the published film plays a ready-made piece
+(MUSIC.txt and track.sh beside this file). Kept as the earlier score.
+
+Original score for the Trade Window film, synthesized in code and cut
 to the film's bars (96 BPM): the opening story in B minor over a
 heartbeat; a stop on "Nobody does." and a swell into the site; then a warm
 groove in D major (a round kick, a brushed backbeat, a filtered shaker, a
