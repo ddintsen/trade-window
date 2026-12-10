@@ -142,7 +142,7 @@ The script prints the five `NEXT_PUBLIC_*` values to set for the site.
 
 ## About this repository
 
-Trade Window is its builder's own idea and own project from the first commit, in June 2026. This is the canonical repository and the source of the [Gnome Tavern release](https://github.com/ddintsen/trade-window/releases/tag/gnome-tavern-2026). The default branch, `hackathon/gnome-tavern-2026`, is the code submitted to the hackathon: [every commit since 26 November 2026](https://github.com/ddintsen/trade-window/compare/main...hackathon/gnome-tavern-2026). GitHub labels the repository a fork only because it continues that first prototype from the builder's earlier account, [dintsen/trade-window](https://github.com/dintsen/trade-window); nobody else's repository is upstream.
+Trade Window is its builder's own idea and own project from the first commit, in June 2026. This is the canonical repository and the source of the [Gnome Tavern release](https://github.com/ddintsen/trade-window/releases/tag/gnome-tavern-2026). The default branch, `hackathon/gnome-tavern-2026`, is the code submitted to the hackathon: [every commit since 26 November 2026](https://github.com/ddintsen/trade-window/compare/main...hackathon/gnome-tavern-2026). The repository was moved from the builder's own old GitHub account, [dintsen/trade-window](https://github.com/dintsen/trade-window), to the current one; GitHub shows that move as a fork. Both accounts belong to the same person, and nobody else's repository is upstream.
 
 ## License
 
