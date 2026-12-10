@@ -41,6 +41,7 @@ export function Footer() {
           <p className="mb-1 font-pixel text-[22px] text-frost">Source</p>
           <a className="py-0.5 hover:text-ink" href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a>
           <a className="py-0.5 hover:text-ink" href="https://gno.land" target="_blank" rel="noreferrer">Built on Gno.land</a>
+          <a className="py-0.5 hover:text-ink" href="/entry.html">For judges</a>
           <a className="py-0.5 hover:text-ink" href={ENTRY_URL} target="_blank" rel="noreferrer">Gnome Tavern entry on DoraHacks</a>
           <p className="text-muted">{network.name}, chain id {network.chainId}</p>
         </div>
