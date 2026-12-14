@@ -5,7 +5,9 @@
 | At a glance | |
 | --- | --- |
 | Live app | https://tradewindow.xyz ([how to check it](https://tradewindow.xyz/entry.html)), [practice with no wallet](https://tradewindow.xyz/practice) |
-| Realms | [`gno.land/r/nym-tradewindow001/rooms`](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms) and [`/board`](https://onyx.testnets.gno.land/r/nym-tradewindow001/board) |
+| Mainnet deployment link | https://gno.land/r/nym-tradewindow001/rooms |
+| Mainnet realm paths | `gno.land/r/nym-tradewindow001/rooms` and `gno.land/r/nym-tradewindow001/board` |
+| Testnet history (Onyx) | [`rooms`](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms) and [`board`](https://onyx.testnets.gno.land/r/nym-tradewindow001/board) |
 | Demo | [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) of the site as it is, recorded 10 December 2026 in practice rooms ([its words as text](https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt)). Music: "Bossa Antigua" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Realm tests | 53 pass (49 rooms, 10 of them attacks, and 4 board): `scripts/gno/test-contracts.sh` |
 | On chain, 8 December 2026 | 1 room opened and settled, 7 transactions from 2 test wallets |
@@ -77,10 +79,15 @@ The threat model and the attacks the tests reproduce are in [docs/SECURITY-REVIE
 
 ## Limits today
 
-- Testnet only and early: one settled two-party trade on Onyx, no outside users yet, and no listings on the board (8 December 2026).
+- On mainnet the deposits are real GNOT and tokens. The rooms are new there and have no completed trade yet; the one settled trade is on the Onyx testnet.
+- Early: one settled two-party trade on Onyx, no outside users yet, and no listings on the board (8 December 2026).
 - NFT settlement is covered by realm tests and has no Onyx receipt yet.
 - One counterparty per room, up to eight assets per side.
 - No independent audit; the security review is our own.
+
+## Deployed on mainnet
+
+[Rooms](https://gno.land/r/nym-tradewindow001/rooms) and [board](https://gno.land/r/nym-tradewindow001/board) on chain `gnoland-1`: the same sources as the testnet realms, byte for byte. The published site reads them.
 
 ## Deployed on Onyx
 

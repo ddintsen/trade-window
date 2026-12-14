@@ -14,7 +14,8 @@ const origin = (url: string | undefined) => {
 };
 const rpc = origin(process.env.NEXT_PUBLIC_GNO_RPC_URL || "https://rpc.onyx.testnets.gno.land:443");
 // Kept in step with INDEXERS in src/lib/chain/settlement.ts.
-const indexer = (process.env.NEXT_PUBLIC_GNO_CHAIN_ID || "onyx-1") === "onyx-1" ? "https://indexer.onyx.testnets.gno.land" : "";
+const indexers: Record<string, string> = { "onyx-1": "https://indexer.onyx.testnets.gno.land", "gnoland-1": "https://indexer.gno.land" };
+const indexer = indexers[process.env.NEXT_PUBLIC_GNO_CHAIN_ID || "onyx-1"] ?? "";
 const api = origin(process.env.NEXT_PUBLIC_API_URL);
 const ws = origin(process.env.NEXT_PUBLIC_WS_URL?.replace(/^http/, "ws"));
 const dev = process.env.NODE_ENV !== "production";

@@ -1,4 +1,5 @@
 // Builds the site as plain files, for a host with no server (GitHub Pages).
+// The published site reads mainnet; for the testnet set NEXT_PUBLIC_GNO_CHAIN_ID=onyx-1 and its two URLs.
 //
 //   PAGES_BASE_PATH=/trade-window SITE_URL=https://ddintsen.github.io/trade-window \
 //     node scripts/pages.mjs [walkthrough.mp4]
@@ -33,7 +34,9 @@ execFileSync(process.execPath, [next, "build", "--webpack"], {
   cwd: work,
   stdio: "inherit",
   env: {
-    NEXT_PUBLIC_GNO_CHAIN_ID: "onyx-1",
+    NEXT_PUBLIC_GNO_CHAIN_ID: "gnoland-1",
+    NEXT_PUBLIC_GNO_RPC_URL: "https://rpc.gno.land:443",
+    NEXT_PUBLIC_GNO_WEB_URL: "https://gno.land",
     NEXT_PUBLIC_GNO_ROOMS_PATH: "gno.land/r/nym-tradewindow001/rooms",
     NEXT_PUBLIC_GNO_BOARD_PATH: "gno.land/r/nym-tradewindow001/board",
     ...process.env,

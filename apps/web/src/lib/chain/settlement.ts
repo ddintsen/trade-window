@@ -16,6 +16,7 @@ export interface SettlementReceipt {
 
 const INDEXERS: Record<string, string> = {
   "onyx-1": "https://indexer.onyx.testnets.gno.land/graphql/query",
+  "gnoland-1": "https://indexer.gno.land/graphql/query",
 };
 
 export const indexerUrl = INDEXERS[network.chainId] ?? "";

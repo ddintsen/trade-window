@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { SceneShow, type Chapter, type Moment } from "@/components/trade/scene-show";
 import { GNOT, LANTERN, MOSS, side, WGNOT } from "@/components/trade/stage-demo";
 import type { StageItem, StageState } from "@/components/trade/stage";
+import { isMainnet } from "@/lib/chain/config";
 import type { CameraShot } from "@/components/trade/stage";
 
 // The gnome tries to cheat, and the room answers. Each trick is acted out on
@@ -98,9 +99,21 @@ const TRICKS: Chapter[] = [
     body: (
       <>
         Two Ready marks on one revision, and one transaction moves everything across, less 0.5% on coins and tokens.{" "}
-        <Link href="/trade/1?replay" className="pointer-events-auto text-ink underline underline-offset-4">
-          Watch Room 1, settled on Onyx testnet
-        </Link>
+        {isMainnet ? (
+          // The one settled room is on the testnet; mainnet rooms start from zero.
+          <a
+            href="https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1"
+            target="_blank"
+            rel="noreferrer"
+            className="pointer-events-auto text-ink underline underline-offset-4"
+          >
+            See a settled room on the Onyx testnet
+          </a>
+        ) : (
+          <Link href="/trade/1?replay" className="pointer-events-auto text-ink underline underline-offset-4">
+            Watch Room 1, settled on Onyx testnet
+          </Link>
+        )}
       </>
     ),
     beats: [

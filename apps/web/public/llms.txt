@@ -4,7 +4,13 @@
 
 Trade Window is a trade room for two on Gno.land, for swapping things that have no order book (GNOT, GRC20 tokens, NFTs, whole bundles) with someone you do not have to trust. A Gno realm holds both sides. You approve exactly what is on the table, and the second matching approval moves everything in one transaction. Change one item and every approval resets.
 
-Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1). Facts checked on 8 December 2026.
+## Mainnet
+
+- Deployment link: https://gno.land/r/nym-tradewindow001/rooms
+- Realm paths: `gno.land/r/nym-tradewindow001/rooms`, `gno.land/r/nym-tradewindow001/board`
+- Chain `gnoland-1`. The same sources as the testnet realms, byte for byte.
+
+Gnome Tavern hackathon entry, built on Gno.land. Testnet facts below (Onyx, chain id onyx-1) were checked on 8 December 2026.
 
 ## Links
 
@@ -38,7 +44,8 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 
 ## Honest limits
 
-- Testnet only and early: one settled two-party trade on Onyx, made by two test wallets in seven transactions. No outside users yet; the board has no listings.
+- On mainnet the deposits are real GNOT and tokens. The rooms are new there and have no completed trade yet; the one settled trade is on the Onyx testnet.
+- Early: one settled two-party trade on Onyx, made by two test wallets in seven transactions. No outside users yet; the board has no listings.
 - NFT settlement is covered by realm tests and has no Onyx receipt yet.
 - One counterparty per room, up to eight assets per side.
 - No independent audit.

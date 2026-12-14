@@ -8,6 +8,7 @@ import { TabBar } from "@/components/site/tab-bar";
 import { Toaster } from "@/components/ui/toast";
 import { EntryStrip } from "@/components/site/entry-strip";
 import { SITE_URL, STATIC_SITE } from "@/lib/site";
+import { network } from "@/lib/chain/config";
 
 const sans = Instrument_Sans({
   subsets: ["latin"],
@@ -59,7 +60,7 @@ const jsonLd = {
         "Gno",
         "TypeScript"
       ],
-      "runtimePlatform": "Gno.land Onyx testnet (onyx-1)",
+      "runtimePlatform": `${network.name} (${network.chainId})`,
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "targetProduct": {
         "@id": "https://tradewindow.xyz/#app"
