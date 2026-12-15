@@ -47,6 +47,10 @@ td:last-child{width:auto}
     <h1>Both or nothing.</h1>
     <p>Trade Window is a trade room for two on Gno.land, for swapping things that have no order book (GNOT, GRC20 tokens, NFTs, whole bundles) with someone you do not have to trust. A Gno realm holds both sides. You approve exactly what is on the table, and the second matching approval moves everything in one transaction. Change one item and every approval resets.</p>
 
+    <h2>On mainnet</h2>
+    <p>Deployment link: <a href="https://gno.land/r/nym-tradewindow001/rooms">https://gno.land/r/nym-tradewindow001/rooms</a><br>Realm paths: <code>gno.land/r/nym-tradewindow001/rooms</code>, <code>gno.land/r/nym-tradewindow001/board</code></p>
+    <p>The same sources as the testnet realms, byte for byte. The settled room below is on the Onyx testnet.</p>
+
     <h2>Try it in 60 seconds</h2>
     <ol>
       <li>Open a <a href="https://tradewindow.xyz/practice">practice room</a> against the scripted gnome trader. No wallet, play balances, the same rules.</li>
@@ -74,7 +78,8 @@ td:last-child{width:auto}
 
     <h2>Honest limits</h2>
     <ul>
-      <li>Testnet only and early: one settled two-party trade on Onyx, made by two test wallets in seven transactions. No outside users yet; the board has no listings.</li>
+      <li>On mainnet the deposits are real GNOT and tokens. The rooms are new there and have no completed trade yet; the one settled trade is on the Onyx testnet.</li>
+      <li>Early: one settled two-party trade on Onyx, made by two test wallets in seven transactions. No outside users yet; the board has no listings.</li>
       <li>NFT settlement is covered by realm tests and has no Onyx receipt yet.</li>
       <li>One counterparty per room, up to eight assets per side.</li>
       <li>No independent audit.</li>
@@ -92,9 +97,10 @@ td:last-child{width:auto}
     <h2>Links</h2>
     <ul>
       <li><a href="https://tradewindow.xyz/">Live app</a></li>
-      <li><a href="https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms">gno.land/r/nym-tradewindow001/rooms</a></li>
+      <li><a href="https://gno.land/r/nym-tradewindow001/rooms">gno.land/r/nym-tradewindow001/rooms</a> and <a href="https://gno.land/r/nym-tradewindow001/board">board</a> (mainnet)</li>
+      <li><a href="https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms">gno.land/r/nym-tradewindow001/rooms</a> (testnet)</li>
       <li><a href="https://onyx.testnets.gno.land/r/nym-tradewindow001/board">gno.land/r/nym-tradewindow001/board</a></li>
-      <li><a href="https://github.com/ddintsen/trade-window">Repository</a>. Original work: its builder’s own idea and own project from the first commit, in June 2026. The repository was moved from the builder’s own old GitHub account, <a href="https://github.com/dintsen/trade-window">dintsen/trade-window</a>, to the current one, ddintsen; GitHub shows that move as a fork. Both accounts belong to the same person, and nobody else’s repository is upstream. The hackathon work is <a href="https://github.com/ddintsen/trade-window/compare/main...hackathon/gnome-tavern-2026">every commit since 26 November 2026</a>.</li>
+      <li><a href="https://github.com/ddintsen/trade-window">Repository</a>. Original work: its builder’s own idea and own project from the first commit, in June 2026. The repository was moved from the builder’s own old GitHub account to the current one, ddintsen; nobody else’s repository is upstream. The hackathon work is <a href="https://github.com/ddintsen/trade-window/compare/main...hackathon/gnome-tavern-2026">every commit since 26 November 2026</a>.</li>
       <li><a href="https://tradewindow.xyz/media/trade-window-walkthrough.mp4">76-second walkthrough of the site as it is (recorded 10 December 2026, in practice rooms)</a>; <a href="https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt">its words as text</a>. Music: “Bossa Antigua” by Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
       <li><a href="https://dorahacks.io/build/52030">Entry on DoraHacks</a></li>
     </ul>
