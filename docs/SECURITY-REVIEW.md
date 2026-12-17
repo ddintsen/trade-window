@@ -1,6 +1,6 @@
 # Security review of the rooms realm
 
-Date: 2026-10-14. Scope: `gno/realms/tradewindow/rooms` (rooms, offers, fee, verified assets, NFT registry, admin), the site, and how the project is run. The logic is in `docs/CONTRACT.md`.
+Date: 2026-10-14, before the realms were deployed; they later went to the Onyx testnet and, on 14 December 2026, to mainnet. Scope: `gno/realms/tradewindow/rooms` (rooms, offers, fee, verified assets, NFT registry, admin), the site, and how the project is run. The logic is in `docs/CONTRACT.md`.
 
 ## Defence map
 
@@ -89,8 +89,8 @@ Mitigation (app, done): the chat says what it is and where it is kept; only the 
 
 ## What was not checked
 
-- Onyx itself: nothing is deployed yet.
-- The app's approve-and-fill transaction through Adena: the screens are built and tested in practice rooms; on a chain they wait for the deploy.
+- Onyx itself: nothing was deployed when this review was written.
+- The app's approve-and-fill transaction through Adena: the screens are built and tested in practice rooms; on a chain they had not run when this review was written.
 - A hostile GRC721 collection exercising its hooks on a live chain.
 - An independent audit.
 - Trade chat with the real Adena extension: SignArbitrary is in Adena's code (`adena-wallet`, October 2026), and the site says to update Adena when a wallet lacks it; the browser tests use a stand-in that signs the same document.

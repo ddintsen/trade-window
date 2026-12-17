@@ -10,11 +10,12 @@
 | Testnet history (Onyx) | [`rooms`](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms) and [`board`](https://onyx.testnets.gno.land/r/nym-tradewindow001/board) |
 | Demo | [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) of the site as it is, recorded 10 December 2026 in practice rooms ([its words as text](https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt)). Music: "Bossa Antigua" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Realm tests | 53 pass (49 rooms, 10 of them attacks, and 4 board): `scripts/gno/test-contracts.sh` |
-| On chain, 8 December 2026 | 1 room opened and settled, 7 transactions from 2 test wallets |
+| On mainnet, 17 December 2026 | [Room 1](https://gno.land/r/nym-tradewindow001/rooms:room/1) opened and settled in 5 transactions, and the board's first [listing](https://gno.land/r/nym-tradewindow001/board:listing/1); all from two of our own wallets, no outside users yet |
+| On Onyx, 8 December 2026 | 1 room opened and settled, 7 transactions from 2 test wallets |
 
 [![Tests](https://github.com/ddintsen/trade-window/actions/workflows/tests.yml/badge.svg?branch=hackathon%2Fgnome-tavern-2026)](https://github.com/ddintsen/trade-window/actions/workflows/tests.yml)
 
-[Practice without a wallet](https://tradewindow.xyz/practice) · [Room 1 on Onyx](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) · [Settlement receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6) · [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) · [Gnome Tavern entry](https://dorahacks.io/build/52030)
+[Practice without a wallet](https://tradewindow.xyz/practice) · [Room 1 on mainnet](https://gno.land/r/nym-tradewindow001/rooms:room/1) · [Settlement receipt](https://rpc.gno.land/tx?hash=0xe5982359366ab127d162fea549f471f0af8b93a273fb738ad2c9ce02d9736d3a) · [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) · [Gnome Tavern entry](https://dorahacks.io/build/52030)
 
 [![The walkthrough film on Trade Window's start page: the headline Both or nothing over the trade window between two gnomes, with the Hold to ready key](docs/media/walkthrough-poster.png)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4)
 
@@ -30,11 +31,11 @@ The screens are the site on 10 December 2026. The rooms shown are practice rooms
 
 ## Verify it in one minute
 
-1. Open [Room 1 in Gnoweb](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1). The realm renders `settled, version 4`.
-2. Open the [settlement receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6), block 1,435,335. It holds the maker's `Locked` on version 4, a WUGNOT transfer of 1.99 to the maker and 0.01 to the treasury, and `Settled` with `feeBps=50`.
-3. Read the [balance table](docs/ONYX-EVIDENCE.md). It lists all seven receipts, both wallets before and after, gas, and the taker's 1.0945 GNOT. GNOT moves through the bank module, so it has no transfer event in the receipt.
+1. Open [Room 1 in Gnoweb](https://gno.land/r/nym-tradewindow001/rooms:room/1), on mainnet. The realm renders `settled, version 3`.
+2. Open its [settlement receipt](https://rpc.gno.land/tx?hash=0xe5982359366ab127d162fea549f471f0af8b93a273fb738ad2c9ce02d9736d3a), block 2,350,847, 17 December 2026. It holds the maker's `Locked` on version 3 and `Settled` with `feeBps=50`. The maker had put in 0.02 GNOT and the taker 0.01 GNOT; after the 0.5% fee on each side the taker received 0.0199 GNOT and the maker 0.00995 GNOT. Both wallets are our own.
+3. On the Onyx testnet, [Room 1](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) renders `settled, version 4`. Its [settlement receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6), block 1,435,335, holds the maker's `Locked` on version 4, a WUGNOT transfer of 1.99 to the maker and 0.01 to the treasury, and `Settled` with `feeBps=50`. The [balance table](docs/ONYX-EVIDENCE.md) lists all seven receipts, both wallets before and after, gas, and the taker's 1.0945 GNOT. GNOT moves through the bank module, so it has no transfer event in either receipt.
 
-Room 1 shows why the version matters: the maker locked version 3, then added 0.1 GNOT. The room moved to version 4, the old lock stopped applying, and the swap only happened once both wallets locked version 4.
+Onyx room 1 shows why the version matters: the maker locked version 3, then added 0.1 GNOT. The room moved to version 4, the old lock stopped applying, and the swap only happened once both wallets locked version 4.
 
 ## How a trade works
 
@@ -79,15 +80,15 @@ The threat model and the attacks the tests reproduce are in [docs/SECURITY-REVIE
 
 ## Limits today
 
-- On mainnet the deposits are real GNOT and tokens. The rooms are new there and have no completed trade yet; the one settled trade is on the Onyx testnet.
-- Early: one settled two-party trade on Onyx, no outside users yet, and no listings on the board (8 December 2026).
-- NFT settlement is covered by realm tests and has no Onyx receipt yet.
+- On mainnet the deposits are real GNOT and tokens. One trade has settled there, on 17 December 2026, between two of our own wallets.
+- Early: one settled trade on mainnet, one on Onyx between two test wallets, and one board listing, ours. No outside users yet (17 December 2026).
+- NFT settlement is covered by realm tests and has no on-chain receipt yet.
 - One counterparty per room, up to eight assets per side.
 - No independent audit; the security review is our own.
 
 ## Deployed on mainnet
 
-[Rooms](https://gno.land/r/nym-tradewindow001/rooms) and [board](https://gno.land/r/nym-tradewindow001/board) on chain `gnoland-1`: the same sources as the testnet realms, byte for byte. The published site reads them.
+[Rooms](https://gno.land/r/nym-tradewindow001/rooms) and [board](https://gno.land/r/nym-tradewindow001/board) on chain `gnoland-1`, uploaded on 14 December 2026 in blocks 2,282,943 and 2,282,945: the same sources as the Onyx realms, byte for byte. The published site reads them. Room 1 settled there on 17 December 2026 between two of our own wallets ([receipt](https://rpc.gno.land/tx?hash=0xe5982359366ab127d162fea549f471f0af8b93a273fb738ad2c9ce02d9736d3a), block 2,350,847), and the board holds its first [listing](https://gno.land/r/nym-tradewindow001/board:listing/1), ours.
 
 ## Deployed on Onyx
 
@@ -96,7 +97,7 @@ The threat model and the attacks the tests reproduce are in [docs/SECURITY-REVIE
 | [Rooms](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms) | `gno.land/r/nym-tradewindow001/rooms` | Yes: deposits until settlement or cancellation |
 | [Board](https://onyx.testnets.gno.land/r/nym-tradewindow001/board) | `gno.land/r/nym-tradewindow001/board` | No: public listings only |
 
-Chain `onyx-1`, RPC `https://rpc.onyx.testnets.gno.land:443`. Room 1 proves GNOT and GRC20 settlement on Onyx; NFT settlement is covered by realm tests and will get its own Onyx receipt.
+Chain `onyx-1`, RPC `https://rpc.onyx.testnets.gno.land:443`. Room 1 there proves GNOT and GRC20 settlement; NFT settlement is covered by realm tests and has no on-chain receipt yet.
 
 ## Repository
 

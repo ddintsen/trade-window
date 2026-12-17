@@ -100,14 +100,14 @@ const TRICKS: Chapter[] = [
       <>
         Two Ready marks on one revision, and one transaction moves everything across, less 0.5% on coins and tokens.{" "}
         {isMainnet ? (
-          // The one settled room is on the testnet; mainnet rooms start from zero.
+          // Mainnet room 1 settled on 17 December 2026; Gnoweb shows it.
           <a
-            href="https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1"
+            href="https://gno.land/r/nym-tradewindow001/rooms:room/1"
             target="_blank"
             rel="noreferrer"
             className="pointer-events-auto text-ink underline underline-offset-4"
           >
-            See a settled room on the Onyx testnet
+            See Room 1, settled on mainnet
           </a>
         ) : (
           <Link href="/trade/1?replay" className="pointer-events-auto text-ink underline underline-offset-4">

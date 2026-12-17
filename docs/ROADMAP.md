@@ -1,14 +1,15 @@
 # Trade Window roadmap
 
-Updated 27 November 2026.
+Updated 17 December 2026.
 
 Trade Window is an OTC platform for on-chain assets. Its public board helps people find a counterparty. Wallet-authenticated messages help them agree on terms. The rooms realm holds deposits and settles an agreed exchange when both people lock the same version.
 
 ## Where it stands
 
-- The board and rooms realms are live on Onyx under `nym-tradewindow001`.
-- Room 1 is a real GNOT–WUGNOT settlement: the maker's lock on version 3 stopped applying after a new deposit, and the swap settled when both wallets locked version 4. [Receipts, balances and gas](ONYX-EVIDENCE.md).
-- NFT settlement is implemented and covered by realm tests; its Onyx receipt is the next evidence target.
+- The board and rooms realms are live on mainnet under `nym-tradewindow001` since 14 December 2026 (blocks 2,282,943 and 2,282,945), with the same code as on the Onyx testnet.
+- On mainnet, room 1 settled on 17 December 2026: a GNOT swap between two of our own wallets, made through tradewindow.xyz. The board holds its first listing, also ours. No outside users yet.
+- On Onyx, room 1 is a real GNOT–WUGNOT settlement: the maker's lock on version 3 stopped applying after a new deposit, and the swap settled when both wallets locked version 4. [Receipts, balances and gas](ONYX-EVIDENCE.md).
+- NFT settlement is implemented and covered by realm tests; it has no on-chain receipt yet.
 - Room chat is implemented off-chain with wallet sign-in; it never changes a room.
 - Practice mode runs the realm's rules in the browser with a scripted counterparty and play balances.
 
@@ -19,6 +20,8 @@ Trade Window is an OTC platform for on-chain assets. Its public board helps peop
 | Standing offers on Onyx that anyone with test GNOT can fill in one transaction, listed on the board | A fresh wallet fills an offer; the receipt shows `Settled` |
 | An NFT-for-GNOT settlement on Onyx | A receipt with the GRC721 transfer and `Settled` under one room ID |
 | Automated checks on the submitted revision | Realm and web tests run on every push to the default branch |
+
+Status on 17 December 2026: the two Onyx targets above are not done. The realms went to mainnet on 14 December 2026, and room 1 settled there between two of our own wallets. Realm and web tests run on every push.
 
 ## 2027
 
@@ -45,7 +48,7 @@ Trade Window is an OTC platform for on-chain assets. Its public board helps peop
 
 ## Mainnet and the Builder Retention Prize
 
-If Trade Window wins an upfront award, the mainnet deployment follows a review of custody, admin roles and fees. The program's checkpoints are counted from the winners announcement:
+The realms have been on mainnet since 14 December 2026. If Trade Window wins an upfront award, a review of custody, admin roles and fees follows. The program's checkpoints are counted from the winners announcement:
 
 | Program target | Month 3 | Month 6 |
 | --- | --- | --- |
