@@ -1,6 +1,6 @@
 # Trade Window
 
-> A trade room for two on Gno.land: swap GNOT, tokens and NFTs without sending first. Change one item and every approval resets; the second matching approval swaps it all in one transaction.
+> A trade room for two on Gno.land mainnet: swap GNOT, tokens and NFTs without sending first. Change one item and every approval resets; the second matching approval swaps it all in one transaction.
 
 Trade Window is a trade room for two on Gno.land, for swapping things that have no order book (GNOT, GRC20 tokens, NFTs, whole bundles) with someone you do not have to trust. A Gno realm holds both sides. You approve exactly what is on the table, and the second matching approval moves everything in one transaction. Change one item and every approval resets.
 
@@ -8,7 +8,7 @@ Trade Window is a trade room for two on Gno.land, for swapping things that have 
 
 - Deployment link: https://gno.land/r/nym-tradewindow001/rooms
 - Realm paths: `gno.land/r/nym-tradewindow001/rooms`, `gno.land/r/nym-tradewindow001/board`
-- Chain `gnoland-1`. The same sources as the Onyx testnet realms, byte for byte.
+- Chain `gnoland-1`. The same `.gno` files as the Onyx testnet realms, byte for byte.
 - On 17 December 2026 two of our own wallets settled room 1 on mainnet through tradewindow.xyz ([room 1](https://gno.land/r/nym-tradewindow001/rooms:room/1), [receipt](https://rpc.gno.land/tx?hash=0xe5982359366ab127d162fea549f471f0af8b93a273fb738ad2c9ce02d9736d3a)), and one of them posted the board's first [listing](https://gno.land/r/nym-tradewindow001/board:listing/1).
 
 Gnome Tavern hackathon entry, built on Gno.land. Facts below were checked on 17 December 2026; the Onyx testnet (chain id onyx-1) is named wherever it appears.
@@ -19,7 +19,7 @@ Gnome Tavern hackathon entry, built on Gno.land. Facts below were checked on 17 
 - [gno.land/r/nym-tradewindow001/rooms](https://gno.land/r/nym-tradewindow001/rooms) and [board](https://gno.land/r/nym-tradewindow001/board) (mainnet)
 - The same realms on the Onyx testnet (history): [rooms](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms), [board](https://onyx.testnets.gno.land/r/nym-tradewindow001/board)
 - [Repository](https://github.com/ddintsen/trade-window). Original work: its builder's own idea and own project from the first commit, in June 2026. The repository was moved from the builder's own old GitHub account to the current one, ddintsen; nobody else's repository is upstream. The hackathon work is [every commit since 26 November 2026](https://github.com/ddintsen/trade-window/compare/main...hackathon/gnome-tavern-2026).
-- [76-second walkthrough of the site as it is (recorded 10 December 2026, in practice rooms)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4); [its words as text](https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt). Music: "Bossa Antigua" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- [76-second walkthrough of the site (recorded 10 December 2026, in practice rooms)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4); [its words as text](https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt). Music: "Bossa Antigua" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - [Entry on DoraHacks](https://dorahacks.io/build/52030)
 - [The same page for people](https://tradewindow.xyz/entry.html)
 
@@ -28,6 +28,37 @@ Gnome Tavern hackathon entry, built on Gno.land. Facts below were checked on 17 
 1. Open a [practice room](https://tradewindow.xyz/practice) against the scripted gnome trader. No wallet, play balances, the same rules.
 2. Put something in, look at their items and press I am ready. The trader changes the offer on you: your ready mark clears, because the room has a new revision (the realm calls it a version).
 3. See it on chain: on mainnet, [Room 1 on gno.land](https://gno.land/r/nym-tradewindow001/rooms:room/1) reads settled, version 3, and its [settlement receipt](https://rpc.gno.land/tx?hash=0xe5982359366ab127d162fea549f471f0af8b93a273fb738ad2c9ce02d9736d3a) is in block 2,350,847. On the Onyx testnet, [room 1](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) shows a ready mark that stopped applying: it reads settled, version 4 ([receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6), block 1,435,335).
+
+## Check mainnet yourself
+
+One command. It needs Node 18 or later, installs nothing and only reads:
+
+```bash
+git clone https://github.com/ddintsen/trade-window
+cd trade-window
+node scripts/check-mainnet.mjs
+```
+
+It compares both contracts on mainnet with the repository and follows the first mainnet trade from the two approvals to the payouts. From its output on 17 December 2026:
+
+```text
+Code of gno.land/r/nym-tradewindow001
+  ok    rooms: 9 files, the same as gno/realms/tradewindow/rooms
+  ok    board: 3 files, the same as gno/realms/tradewindow/board
+
+Room 1, the first trade on mainnet, settled 2026-12-17 15:49 UTC
+  ok    both sides approved version 3 of the offer, the last one
+  ok    one transaction took the second approval and paid both sides:
+          block 2350847, 0.0199 GNOT to g1kvef…zk4a
+          and 0.00995 GNOT to g1hsxx…fcvy, after a 0.5% fee each
+
+All rooms: 1 opened, 1 settled, 0 cancelled
+  ok    no room is open and the contract holds nothing
+```
+
+Without a terminal: [block 2,350,847](https://rpc.gno.land/block_results?height=2350847) holds one transaction, the settlement. Its events are the maker's `Locked` on version 3, the transfers out of the contract and `Settled`.
+
+The contract's own page of room 1 also comes from a mainnet node, at [this address](https://rpc.gno.land/abci_query?path=%22vm/qrender%22&data=%22Z25vLmxhbmQvci9ueW0tdHJhZGV3aW5kb3cwMDEvcm9vbXM6cm9vbS8x%22). The answer is JSON, with the text in base64 at `result.response.ResponseBase.Data`.
 
 ## Where the evidence is
 
