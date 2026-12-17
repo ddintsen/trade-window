@@ -8,15 +8,16 @@ Trade Window is a trade room for two on Gno.land, for swapping things that have 
 
 - Deployment link: https://gno.land/r/nym-tradewindow001/rooms
 - Realm paths: `gno.land/r/nym-tradewindow001/rooms`, `gno.land/r/nym-tradewindow001/board`
-- Chain `gnoland-1`. The same sources as the testnet realms, byte for byte.
+- Chain `gnoland-1`. The same sources as the Onyx testnet realms, byte for byte.
+- On 17 December 2026 two of our own wallets settled room 1 on mainnet through tradewindow.xyz ([room 1](https://gno.land/r/nym-tradewindow001/rooms:room/1), [receipt](https://rpc.gno.land/tx?hash=0xe5982359366ab127d162fea549f471f0af8b93a273fb738ad2c9ce02d9736d3a)), and one of them posted the board's first [listing](https://gno.land/r/nym-tradewindow001/board:listing/1).
 
-Gnome Tavern hackathon entry, built on Gno.land. Testnet facts below (Onyx, chain id onyx-1) were checked on 8 December 2026.
+Gnome Tavern hackathon entry, built on Gno.land. Facts below were checked on 17 December 2026; the Onyx testnet (chain id onyx-1) is named wherever it appears.
 
 ## Links
 
 - [Live app](https://tradewindow.xyz/)
-- [gno.land/r/nym-tradewindow001/rooms](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms)
-- [gno.land/r/nym-tradewindow001/board](https://onyx.testnets.gno.land/r/nym-tradewindow001/board)
+- [gno.land/r/nym-tradewindow001/rooms](https://gno.land/r/nym-tradewindow001/rooms) and [board](https://gno.land/r/nym-tradewindow001/board) (mainnet)
+- The same realms on the Onyx testnet (history): [rooms](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms), [board](https://onyx.testnets.gno.land/r/nym-tradewindow001/board)
 - [Repository](https://github.com/ddintsen/trade-window). Original work: its builder's own idea and own project from the first commit, in June 2026. The repository was moved from the builder's own old GitHub account to the current one, ddintsen; nobody else's repository is upstream. The hackathon work is [every commit since 26 November 2026](https://github.com/ddintsen/trade-window/compare/main...hackathon/gnome-tavern-2026).
 - [76-second walkthrough of the site as it is (recorded 10 December 2026, in practice rooms)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4); [its words as text](https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt). Music: "Bossa Antigua" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - [Entry on DoraHacks](https://dorahacks.io/build/52030)
@@ -26,14 +27,14 @@ Gnome Tavern hackathon entry, built on Gno.land. Testnet facts below (Onyx, chai
 
 1. Open a [practice room](https://tradewindow.xyz/practice) against the scripted gnome trader. No wallet, play balances, the same rules.
 2. Put something in, look at their items and press I am ready. The trader changes the offer on you: your ready mark clears, because the room has a new revision (the realm calls it a version).
-3. See it on chain: [Room 1 on gno.land](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) reads settled, version 4, and its [settlement receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6) is in block 1,435,335.
+3. See it on chain: on mainnet, [Room 1 on gno.land](https://gno.land/r/nym-tradewindow001/rooms:room/1) reads settled, version 3, and its [settlement receipt](https://rpc.gno.land/tx?hash=0xe5982359366ab127d162fea549f471f0af8b93a273fb738ad2c9ce02d9736d3a) is in block 2,350,847. On the Onyx testnet, [room 1](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) shows a ready mark that stopped applying: it reads settled, version 4 ([receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6), block 1,435,335).
 
 ## Where the evidence is
 
-- Technical quality: Approval bound to a version, settlement in one transaction, and until then deposits can only go back to their owners. 53 realm tests pass, 10 of them attacks. [Source on gno.land](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms$source&file=rooms.gno), [security review](https://github.com/ddintsen/trade-window/blob/hackathon/gnome-tavern-2026/docs/SECURITY-REVIEW.md), [CI](https://github.com/ddintsen/trade-window/actions/workflows/tests.yml)
+- Technical quality: Approval bound to a version, settlement in one transaction, and until then deposits can only go back to their owners. 53 realm tests pass, 10 of them attacks. [Source on gno.land](https://gno.land/r/nym-tradewindow001/rooms$source&file=rooms.gno), [security review](https://github.com/ddintsen/trade-window/blob/hackathon/gnome-tavern-2026/docs/SECURITY-REVIEW.md), [CI](https://github.com/ddintsen/trade-window/actions/workflows/tests.yml)
 - User appeal: A trade screen that reads at a glance; share a link and the other person takes the seat. [Practice](https://tradewindow.xyz/practice), [how it works](https://tradewindow.xyz/how)
-- Creativity: The game trade window rebuilt as a contract: approvals expire when the contents change. [Room 1](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) shows one approval expiring
-- Docs and demo: A one-minute verification path, every function and its refusals, a walkthrough. [README](https://github.com/ddintsen/trade-window#readme), [walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4), [all seven receipts](https://github.com/ddintsen/trade-window/blob/hackathon/gnome-tavern-2026/docs/ONYX-EVIDENCE.md)
+- Creativity: The game trade window rebuilt as a contract: approvals expire when the contents change. [Room 1 on the Onyx testnet](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) shows one approval expiring
+- Docs and demo: A one-minute verification path, every function and its refusals, a walkthrough. [README](https://github.com/ddintsen/trade-window#readme), [walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4), [all seven Onyx receipts](https://github.com/ddintsen/trade-window/blob/hackathon/gnome-tavern-2026/docs/ONYX-EVIDENCE.md)
 
 ## What is different
 
@@ -44,9 +45,9 @@ Gnome Tavern hackathon entry, built on Gno.land. Testnet facts below (Onyx, chai
 
 ## Honest limits
 
-- On mainnet the deposits are real GNOT and tokens. The rooms are new there and have no completed trade yet; the one settled trade is on the Onyx testnet.
-- Early: one settled two-party trade on Onyx, made by two test wallets in seven transactions. No outside users yet; the board has no listings.
-- NFT settlement is covered by realm tests and has no Onyx receipt yet.
+- On mainnet the deposits are real GNOT and tokens. One trade has settled there, on 17 December 2026, between two of our own wallets.
+- Early: one settled trade on mainnet, one on the Onyx testnet (two test wallets, seven transactions), and one board listing, ours. No outside users yet.
+- NFT settlement is covered by realm tests and has no on-chain receipt yet.
 - One counterparty per room, up to eight assets per side.
 - No independent audit.
 
