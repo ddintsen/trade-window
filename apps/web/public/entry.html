@@ -32,6 +32,8 @@ tr>:first-child{border-radius:12px 0 0 12px}
 tr>:last-child{border-radius:0 12px 12px 0}
 td{overflow-wrap:anywhere}
 td:last-child{width:36%}
+pre{margin:0 0 20px;padding:16px;overflow-x:auto;background:#121715;border-radius:12px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre code{font:inherit;background:none;padding:0;border-radius:0;white-space:inherit}
 @media (max-width:640px){
 table,tbody,tr,th,td{display:block;width:auto}
 tr{background:#121715;border-radius:12px;padding:8px 0;margin:0 0 12px}
@@ -49,7 +51,7 @@ td:last-child{width:auto}
 
     <h2>On mainnet</h2>
     <p>Deployment link: <a href="https://gno.land/r/nym-tradewindow001/rooms">https://gno.land/r/nym-tradewindow001/rooms</a><br>Realm paths: <code>gno.land/r/nym-tradewindow001/rooms</code>, <code>gno.land/r/nym-tradewindow001/board</code></p>
-    <p>The same sources as the Onyx testnet realms, byte for byte. On 17 December 2026 two of our own wallets settled room 1 on mainnet through this site, and one of them posted the board’s first listing.</p>
+    <p>The same <code>.gno</code> files as the Onyx testnet realms, byte for byte. On 17 December 2026 two of our own wallets settled room 1 on mainnet through this site, and one of them posted the board’s first listing.</p>
 
     <h2>Try it in 60 seconds</h2>
     <ol>
@@ -57,6 +59,27 @@ td:last-child{width:auto}
       <li>Put something in, look at their items and press I am ready. The trader changes the offer on you: your ready mark clears, because the room has a new revision (the realm calls it a version).</li>
       <li>See it on chain: on mainnet, <a href="https://gno.land/r/nym-tradewindow001/rooms:room/1">Room 1 on gno.land</a> reads settled, version 3, and its <a href="https://rpc.gno.land/tx?hash=0xe5982359366ab127d162fea549f471f0af8b93a273fb738ad2c9ce02d9736d3a">settlement receipt</a> is in block 2,350,847. On the Onyx testnet, <a href="https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1">room 1</a> shows a ready mark that stopped applying: it reads settled, version 4 (<a href="https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6">receipt</a>, block 1,435,335).</li>
     </ol>
+
+    <h2>Check mainnet yourself</h2>
+    <p>One command. It needs Node 18 or later, installs nothing and only reads:</p>
+    <pre tabindex="0"><code>git clone https://github.com/ddintsen/trade-window
+cd trade-window
+node scripts/check-mainnet.mjs</code></pre>
+    <p>It compares both contracts on mainnet with the repository and follows the first mainnet trade from the two approvals to the payouts. From its output on 17 December 2026:</p>
+    <pre tabindex="0"><code>Code of gno.land/r/nym-tradewindow001
+  ok    rooms: 9 files, the same as gno/realms/tradewindow/rooms
+  ok    board: 3 files, the same as gno/realms/tradewindow/board
+
+Room 1, the first trade on mainnet, settled 2026-12-17 15:49 UTC
+  ok    both sides approved version 3 of the offer, the last one
+  ok    one transaction took the second approval and paid both sides:
+          block 2350847, 0.0199 GNOT to g1kvef…zk4a
+          and 0.00995 GNOT to g1hsxx…fcvy, after a 0.5% fee each
+
+All rooms: 1 opened, 1 settled, 0 cancelled
+  ok    no room is open and the contract holds nothing</code></pre>
+    <p>Without a terminal: <a href="https://rpc.gno.land/block_results?height=2350847">block 2,350,847</a> holds one transaction, the settlement. Its events are the maker's <code>Locked</code> on version 3, the transfers out of the contract and <code>Settled</code>.</p>
+    <p>The contract's own page of room 1 also comes from a mainnet node, at <a href="https://rpc.gno.land/abci_query?path=%22vm/qrender%22&amp;data=%22Z25vLmxhbmQvci9ueW0tdHJhZGV3aW5kb3cwMDEvcm9vbXM6cm9vbS8x%22">this address</a>. The answer is JSON, with the text in base64 at <code>result.response.ResponseBase.Data</code>.</p>
 
     <h2>Where the evidence is</h2>
     <table>
@@ -100,7 +123,7 @@ td:last-child{width:auto}
       <li><a href="https://gno.land/r/nym-tradewindow001/rooms">gno.land/r/nym-tradewindow001/rooms</a> and <a href="https://gno.land/r/nym-tradewindow001/board">board</a> (mainnet)</li>
       <li><a href="https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms">gno.land/r/nym-tradewindow001/rooms</a> and <a href="https://onyx.testnets.gno.land/r/nym-tradewindow001/board">board</a> (Onyx testnet, history)</li>
       <li><a href="https://github.com/ddintsen/trade-window">Repository</a>. Original work: its builder’s own idea and own project from the first commit, in June 2026. The repository was moved from the builder’s own old GitHub account to the current one, ddintsen; nobody else’s repository is upstream. The hackathon work is <a href="https://github.com/ddintsen/trade-window/compare/main...hackathon/gnome-tavern-2026">every commit since 26 November 2026</a>.</li>
-      <li><a href="https://tradewindow.xyz/media/trade-window-walkthrough.mp4">76-second walkthrough of the site as it is (recorded 10 December 2026, in practice rooms)</a>; <a href="https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt">its words as text</a>. Music: “Bossa Antigua” by Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+      <li><a href="https://tradewindow.xyz/media/trade-window-walkthrough.mp4">76-second walkthrough of the site (recorded 10 December 2026, in practice rooms)</a>; <a href="https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt">its words as text</a>. Music: “Bossa Antigua” by Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
       <li><a href="https://dorahacks.io/build/52030">Entry on DoraHacks</a></li>
     </ul>
     <h2>By the same builder, in the same hackathon</h2>

@@ -2,13 +2,17 @@
 
 **A trade room for two on Gno.land, for swapping things that have no order book (GNOT, GRC20 tokens, NFTs, whole bundles) with someone you do not have to trust.** A Gno realm holds both sides; you approve exactly what is on the table, and the second matching approval moves everything in one transaction. Change one item and every approval resets. It needs Gno because that promise is a few lines of readable code you can open on gno.land.
 
+![Room 1 on Gno.land mainnet after the trade: the maker's 0.02 GNOT and the taker's 0.01 GNOT on the table between two gnomes, marked traded](docs/media/mainnet-room-1.jpg)
+
+*[Room 1](https://tradewindow.xyz/trade/1/) on mainnet, settled on 17 December 2026. Both wallets are our own.*
+
 | At a glance | |
 | --- | --- |
-| Live app | https://tradewindow.xyz ([how to check it](https://tradewindow.xyz/entry.html)), [practice with no wallet](https://tradewindow.xyz/practice) |
+| Live app | https://tradewindow.xyz ([how to check it](https://tradewindow.xyz/entry.html), [the same facts as plain text](https://tradewindow.xyz/llms.txt)), [practice with no wallet](https://tradewindow.xyz/practice) |
 | Mainnet deployment link | https://gno.land/r/nym-tradewindow001/rooms |
 | Mainnet realm paths | `gno.land/r/nym-tradewindow001/rooms` and `gno.land/r/nym-tradewindow001/board` |
 | Testnet history (Onyx) | [`rooms`](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms) and [`board`](https://onyx.testnets.gno.land/r/nym-tradewindow001/board) |
-| Demo | [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) of the site as it is, recorded 10 December 2026 in practice rooms ([its words as text](https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt)). Music: "Bossa Antigua" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Demo | [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) of the site, recorded 10 December 2026 in practice rooms ([its words as text](https://tradewindow.xyz/media/trade-window-walkthrough.en.vtt)). Music: "Bossa Antigua" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Realm tests | 53 pass (49 rooms, 10 of them attacks, and 4 board): `scripts/gno/test-contracts.sh` |
 | On mainnet, 17 December 2026 | [Room 1](https://gno.land/r/nym-tradewindow001/rooms:room/1) opened and settled in 5 transactions, and the board's first [listing](https://gno.land/r/nym-tradewindow001/board:listing/1); all from two of our own wallets, no outside users yet |
 | On Onyx, 8 December 2026 | 1 room opened and settled, 7 transactions from 2 test wallets |
@@ -16,6 +20,43 @@
 [![Tests](https://github.com/ddintsen/trade-window/actions/workflows/tests.yml/badge.svg?branch=hackathon%2Fgnome-tavern-2026)](https://github.com/ddintsen/trade-window/actions/workflows/tests.yml)
 
 [Practice without a wallet](https://tradewindow.xyz/practice) · [Room 1 on mainnet](https://gno.land/r/nym-tradewindow001/rooms:room/1) · [Settlement receipt](https://rpc.gno.land/tx?hash=0xe5982359366ab127d162fea549f471f0af8b93a273fb738ad2c9ce02d9736d3a) · [76-second walkthrough](https://tradewindow.xyz/media/trade-window-walkthrough.mp4) · [Gnome Tavern entry](https://dorahacks.io/build/52030)
+
+## Verify it in one minute
+
+With one command. It needs Node 18 or later, installs nothing and only reads:
+
+```bash
+git clone https://github.com/ddintsen/trade-window
+cd trade-window
+node scripts/check-mainnet.mjs
+```
+
+It compares both contracts on mainnet with this repository and follows the first mainnet trade from the two approvals to the payouts. From its output on 17 December 2026:
+
+```text
+Code of gno.land/r/nym-tradewindow001
+  ok    rooms: 9 files, the same as gno/realms/tradewindow/rooms
+  ok    board: 3 files, the same as gno/realms/tradewindow/board
+
+Room 1, the first trade on mainnet, settled 2026-12-17 15:49 UTC
+  ok    both sides approved version 3 of the offer, the last one
+  ok    one transaction took the second approval and paid both sides:
+          block 2350847, 0.0199 GNOT to g1kvef…zk4a
+          and 0.00995 GNOT to g1hsxx…fcvy, after a 0.5% fee each
+
+All rooms: 1 opened, 1 settled, 0 cancelled
+  ok    no room is open and the contract holds nothing
+```
+
+The same by hand:
+
+1. Open [Room 1 in Gnoweb](https://gno.land/r/nym-tradewindow001/rooms:room/1), on mainnet. The realm renders `settled, version 3`.
+2. Open its [settlement receipt](https://rpc.gno.land/tx?hash=0xe5982359366ab127d162fea549f471f0af8b93a273fb738ad2c9ce02d9736d3a), block 2,350,847, 17 December 2026. It holds the maker's `Locked` on version 3 and `Settled` with `feeBps=50`. The maker had put in 0.02 GNOT and the taker 0.01 GNOT; after the 0.5% fee on each side the taker received 0.0199 GNOT and the maker 0.00995 GNOT. Both wallets are our own.
+3. On the Onyx testnet, [Room 1](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) renders `settled, version 4`. Its [settlement receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6), block 1,435,335, holds the maker's `Locked` on version 4, a WUGNOT transfer of 1.99 to the maker and 0.01 to the treasury, and `Settled` with `feeBps=50`. The [balance table](docs/ONYX-EVIDENCE.md) lists all seven receipts, both wallets before and after, gas, and the taker's 1.0945 GNOT. GNOT moves through the bank module, so it has no transfer event in either receipt.
+
+Onyx room 1 shows why the version matters: the maker locked version 3, then added 0.1 GNOT. The room moved to version 4, the old lock stopped applying, and the swap only happened once both wallets locked version 4.
+
+## The site in pictures
 
 [![The walkthrough film on Trade Window's start page: the headline Both or nothing over the trade window between two gnomes, with the Hold to ready key](docs/media/walkthrough-poster.png)](https://tradewindow.xyz/media/trade-window-walkthrough.mp4)
 
@@ -28,14 +69,6 @@
 | ![Start page: Both or nothing, the gnome across the bridge is ready, keys Hold to ready, Open a room and Practice first](docs/media/screen-home.jpg) | ![Contract reference: where the two realms live and what each call of the rooms realm does](docs/media/screen-contract.jpg) | <img src="docs/media/screen-phone-home.jpg" width="180" alt="Start page on a phone with the Hold to ready key and a tab bar: Play, Rooms, Board, How"> <img src="docs/media/screen-phone-room.jpg" width="180" alt="A practice room on a phone: the scene, You give with Add from your wallet, You get"> |
 
 The screens are the site on 10 December 2026. The rooms shown are practice rooms: balances kept in the browser, nothing signed, nothing sent to a chain.
-
-## Verify it in one minute
-
-1. Open [Room 1 in Gnoweb](https://gno.land/r/nym-tradewindow001/rooms:room/1), on mainnet. The realm renders `settled, version 3`.
-2. Open its [settlement receipt](https://rpc.gno.land/tx?hash=0xe5982359366ab127d162fea549f471f0af8b93a273fb738ad2c9ce02d9736d3a), block 2,350,847, 17 December 2026. It holds the maker's `Locked` on version 3 and `Settled` with `feeBps=50`. The maker had put in 0.02 GNOT and the taker 0.01 GNOT; after the 0.5% fee on each side the taker received 0.0199 GNOT and the maker 0.00995 GNOT. Both wallets are our own.
-3. On the Onyx testnet, [Room 1](https://onyx.testnets.gno.land/r/nym-tradewindow001/rooms:room/1) renders `settled, version 4`. Its [settlement receipt](https://rpc.onyx.testnets.gno.land/tx?hash=0xC01FD8BA64FFB440632CF51D21736152540D5A52876BD58842765F73435A06B6), block 1,435,335, holds the maker's `Locked` on version 4, a WUGNOT transfer of 1.99 to the maker and 0.01 to the treasury, and `Settled` with `feeBps=50`. The [balance table](docs/ONYX-EVIDENCE.md) lists all seven receipts, both wallets before and after, gas, and the taker's 1.0945 GNOT. GNOT moves through the bank module, so it has no transfer event in either receipt.
-
-Onyx room 1 shows why the version matters: the maker locked version 3, then added 0.1 GNOT. The room moved to version 4, the old lock stopped applying, and the swap only happened once both wallets locked version 4.
 
 ## How a trade works
 
